@@ -401,3 +401,65 @@ describe("copyMigration and Delete all data", () => {
     expect(await report(t, "gone")).toBeNull();
   });
 });
+
+describe("copyMigration.unsetCollectionCounts (DW-04e)", () => {
+  it("unsets every user's last_collection_count and nothing else", async () => {
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      await ctx.db.insert("users", {
+        discogs_username: ME,
+        access_token: "access",
+        token_secret: "secret",
+        created_at: 1,
+        last_collection_count: 120,
+        last_wantlist_count: 30,
+        last_synced_at: 5,
+      });
+      await ctx.db.insert("users", {
+        discogs_username: OTHER,
+        access_token: "access",
+        token_secret: "secret",
+        created_at: 1,
+        last_collection_count: 7,
+      });
+      await ctx.db.insert("users", {
+        discogs_username: "never_synced",
+        access_token: "access",
+        token_secret: "secret",
+        created_at: 1,
+      });
+    });
+    expect(await t.mutation(internal.copyMigration.unsetCollectionCounts, {})).toEqual({
+      seen: 3,
+      unset: 2,
+      more: false,
+    });
+    await runChain(t);
+    const users = await t.run((ctx) => ctx.db.query("users").collect());
+    expect(users.map((u) => u.last_collection_count)).toEqual([undefined, undefined, undefined]);
+    const me = users.find((u) => u.discogs_username === ME)!;
+    expect([me.last_wantlist_count, me.last_synced_at, me.access_token]).toEqual([30, 5, "access"]);
+    // Again: nothing left to unset.
+    expect((await t.mutation(internal.copyMigration.unsetCollectionCounts, {})).unset).toBe(0);
+  });
+
+  it("walks more than one page of users", async () => {
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      for (let i = 0; i < 130; i++) {
+        await ctx.db.insert("users", {
+          discogs_username: `u${String(i).padStart(3, "0")}`,
+          access_token: "a",
+          token_secret: "s",
+          created_at: 1,
+          last_collection_count: i + 1,
+        });
+      }
+    });
+    const first = await t.mutation(internal.copyMigration.unsetCollectionCounts, {});
+    expect(first.more).toBe(true);
+    await runChain(t);
+    const users = await t.run((ctx) => ctx.db.query("users").collect());
+    expect(users.filter((u) => u.last_collection_count !== undefined)).toHaveLength(0);
+  });
+});

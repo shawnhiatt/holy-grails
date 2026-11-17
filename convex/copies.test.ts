@@ -309,8 +309,6 @@ describe("collection with copies", () => {
     await t.mutation(api.collection.addItem, addArgs(12));
     const rows = await t.query(api.collection.getCopies, { sessionToken: TOKEN });
     expect(rows.map((r) => [r.instanceId, r.notes])).toEqual([[11, "again"], [12, ""]]);
-    // getCopies is getByUsername under its own name.
-    expect(await t.query(api.collection.getByUsername, { sessionToken: TOKEN })).toEqual(rows);
   });
 
   it("getCopies rejects a bad session token", async () => {
