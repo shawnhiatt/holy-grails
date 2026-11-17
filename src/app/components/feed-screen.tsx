@@ -544,7 +544,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
     if (syncInFlight) return;
     try {
       const stats = await syncFromDiscogs();
-      toast.success(`Synced \u2014 ${stats.albums} releases \u00b7 ${stats.folders} folders \u00b7 ${stats.wants} wantlist items`);
+      toast.success(`Synced \u2014 ${stats.albums} releases \u00b7 ${stats.folders} folders \u00b7 ${stats.wants} Wantlist items`);
     } catch (err: unknown) {
       const msg = (err as Error)?.message || "Sync failed. Try again.";
       console.error("[Discogs Sync Error]", err);
@@ -1131,7 +1131,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
       <ActivityRow
         key={item.id}
         item={item}
-        verb={list === "collection" ? " added to collection" : " added to wantlist"}
+        verb={list === "collection" ? " added to collection" : " added to Wantlist"}
         isDarkMode={isDarkMode}
         paddingClassName="px-[14px]"
         onOpenAlbum={() => {
@@ -1175,7 +1175,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
               onClick={() => handleHeartTap(item)}
               disabled={inFlightIds.has(item.albumReleaseId)}
               className="flex-shrink-0 cursor-pointer tappable"
-              aria-label={inWantList ? "Remove from wantlist" : "Add to wantlist"}
+              aria-label={inWantList ? "Remove from Wantlist" : "Add to Wantlist"}
               style={{ padding: "4px", background: "none", border: "none" }}
             >
               {inFlightIds.has(item.albumReleaseId) ? (
@@ -1358,7 +1358,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
           >
             {hasFollowing
               ? followingActivityTab === "wantlist"
-                ? "No wantlist activity yet from collectors you follow."
+                ? "No Wantlist activity yet from collectors you follow."
                 : "No collection activity yet from collectors you follow."
               : "No activity yet from collectors you follow."}
           </p>

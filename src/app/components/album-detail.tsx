@@ -1886,7 +1886,7 @@ export function AlbumDetailPanel({ hideHeader = false, hideImage = false }: { hi
                 setIsRemoving(true);
                 try {
                   await removeFromCollection(selectedAlbum.id);
-                  toast.success(`"${selectedAlbum.title}" removed from your collection.`);
+                  toast.success(`"${selectedAlbum.title}" removed.`);
                   setShowAlbumDetail(false);
                   setSelectedAlbumId(null);
                   setSelectedWantItem(null);
