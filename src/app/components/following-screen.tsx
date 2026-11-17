@@ -617,7 +617,7 @@ function FollowedUserProfile({
                   Unfollow @{user.username}?
                 </p>
                 <p className="mt-2" style={{ fontSize: "14px", fontWeight: 400, color: "var(--c-text-muted)", lineHeight: 1.5 }}>
-                  Their collection and wantlist data will be removed from your app.
+                  Their collection and Wantlist data will be removed from your app.
                 </p>
                 <div className="flex gap-2 mt-4">
                   <button
@@ -921,7 +921,7 @@ function FollowedUserProfile({
           <div className="flex flex-col items-center justify-center px-8 py-16">
             <p style={{ fontSize: "15px", fontWeight: 500, color: "var(--c-text-muted)" }}>
               {filter === "they-want-you-cut" ? "No matches found" :
-               filter === "you-want-they-have" ? "No overlaps with your wantlist" :
+               filter === "you-want-they-have" ? "No overlaps with your Wantlist" :
                filter === "in-common" ? "No albums in common" :
                "No results"}
             </p>
@@ -955,7 +955,7 @@ function FollowedUserProfile({
               <div className="mx-[16px] lg:mx-[24px] mt-3 p-3 rounded-[10px]"
                 style={{ backgroundColor: "var(--c-destructive-tint)", border: "1px solid rgba(255, 51, 182, 0.15)" }}>
                 <span style={{ fontSize: "13px", fontWeight: 500, color: "var(--c-destructive-text)", lineHeight: 1.5 }}>
-                  {youWantTheyHaveCount} album{youWantTheyHaveCount !== 1 ? "s" : ""} from your wantlist in @{user.username}&apos;s collection.
+                  {youWantTheyHaveCount} album{youWantTheyHaveCount !== 1 ? "s" : ""} from your Wantlist in @{user.username}&apos;s collection.
                 </span>
               </div>
             )}
@@ -992,7 +992,7 @@ function FollowedUserProfile({
                 Unfollow @{user.username}?
               </p>
               <p className="mt-2" style={{ fontSize: "14px", fontWeight: 400, color: "var(--c-text-muted)", lineHeight: 1.5 }}>
-                Their collection and wantlist data will be removed from your app.
+                Their collection and Wantlist data will be removed from your app.
               </p>
               <div className="flex gap-2 mt-4">
                 <button
@@ -1733,7 +1733,7 @@ function PopulatedFollowingView({
           <div className="flex-1 flex flex-col items-center justify-center px-8 py-16">
             <p style={{ fontSize: "14px", fontWeight: 400, color: "var(--c-text-muted)" }}>
               {activityTab === "wantlist"
-                ? "No recent wantlist activity from collectors you follow."
+                ? "No recent Wantlist activity from collectors you follow."
                 : "No recent activity from collectors you follow."}
             </p>
           </div>
@@ -1747,7 +1747,7 @@ function PopulatedFollowingView({
               <ActivityRow
                 key={item.id}
                 item={item}
-                verb={activityTab === "wantlist" ? " added to wantlist" : " added to collection"}
+                verb={activityTab === "wantlist" ? " added to Wantlist" : " added to collection"}
                 isDarkMode={isDarkMode}
                 paddingClassName="px-[16px] lg:px-[24px]"
                 onOpenAlbum={() => {

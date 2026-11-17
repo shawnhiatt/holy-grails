@@ -326,7 +326,7 @@ function formatSyncStatus(s: { phase: string; current?: number; total?: number }
   switch (s.phase) {
     case "collection": return `Syncing collection${counts}`;
     case "caching": return "Caching collection";
-    case "wantlist": return `Syncing wantlist${counts}`;
+    case "wantlist": return `Syncing Wantlist${counts}`;
     case "value": return "Fetching collection value";
     default: return "Syncing";
   }
@@ -2328,7 +2328,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (failedIds.length === 0) {
       toast.success(`${removed} album${removed === 1 ? "" : "s"} removed.`);
     } else {
-      toast.error(`${removed} of ${toDelete.length} removed. ${failedIds.length} failed.`);
+      toast.error(`${removed} of ${toDelete.length} removed.`);
     }
 
     setScreen("crate");
@@ -2949,7 +2949,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     // 2. Wantlist count
     const wantCount = convexWantlist?.length ?? 0;
-    if (wantCount > 0) stats.push(`${wantCount} albums on your wantlist`);
+    if (wantCount > 0) stats.push(`${wantCount} albums on your Wantlist`);
 
     // 3 & 9. Decades
     const decades = new Set<string>();

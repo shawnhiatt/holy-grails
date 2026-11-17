@@ -236,7 +236,7 @@ export function SettingsScreen() {
     setSyncError(null);
     try {
       const stats = await syncFromDiscogs();
-      toast.success(`Synced \u2014 ${stats.albums} releases \u00b7 ${stats.folders} folders \u00b7 ${stats.wants} wantlist items`);
+      toast.success(`Synced \u2014 ${stats.albums} releases \u00b7 ${stats.folders} folders \u00b7 ${stats.wants} Wantlist items`);
     } catch (err: any) {
       const msg = err?.message || "Sync failed. Check your token and try again.";
       console.error("[Discogs Sync Error]", err);
@@ -627,8 +627,8 @@ export function SettingsScreen() {
             <div className="px-4 py-4 flex flex-col gap-4" style={ROW_BORDER}>
               <p style={{ fontSize: "12px", fontWeight: 400, color: "var(--c-text-secondary)", textAlign: "center" }}>
                 {syncStats
-                  ? `${syncStats.albums} releases \u00b7 ${syncStats.folders} folders \u00b7 ${syncStats.wants} wantlist items`
-                  : `${albums.length} releases \u00b7 ${folders.filter((f) => f.name !== "All").length} folders \u00b7 ${wants.length} wantlist items`
+                  ? `${syncStats.albums} releases \u00b7 ${syncStats.folders} folders \u00b7 ${syncStats.wants} Wantlist items`
+                  : `${albums.length} releases \u00b7 ${folders.filter((f) => f.name !== "All").length} folders \u00b7 ${wants.length} Wantlist items`
                 }
               </p>
 
@@ -864,7 +864,7 @@ export function SettingsScreen() {
               style={{ ...ROW_BORDER, fontSize: "14px", fontWeight: 400, color: "var(--c-text-secondary)", lineHeight: 1.6, textWrap: "pretty" }}
             >
               <p style={{ margin: 0 }}>
-                Holy Grails connects to your Discogs account with OAuth — we store the access token and a cached copy of your collection and wantlist so the app loads fast. Purge tags, sessions, plays, and follows exist only in Holy Grails.
+                Holy Grails connects to your Discogs account with OAuth — we store the access token and a cached copy of your collection and Wantlist so the app loads fast. Purge tags, sessions, plays, and follows exist only in Holy Grails.
               </p>
               <p style={{ margin: 0 }}>
                 We never change anything on Discogs unless you tap the button that does it. Listening activity is private unless you opt in to sharing.
@@ -1023,7 +1023,7 @@ export function SettingsScreen() {
                       : confirmAction === "Followed users"
                       ? "This will also remove their cached collection data."
                       : confirmAction === "Wantlist priorities"
-                      ? "This removes all custom priority rankings from your wantlist. This cannot be undone."
+                      ? "This removes all custom priority rankings from your Wantlist. This cannot be undone."
                       : "This permanently deletes all Holy Grails data \u2014 purge tags, sessions, following, listening history, preferences, and cached data. Your Discogs account is not affected. You will be signed out."}
                   </p>
                 </div>
@@ -1057,7 +1057,7 @@ export function SettingsScreen() {
                     onClick={() => {
                       setDefaultScreen(option.value);
                       setShowDefaultScreenPicker(false);
-                      toast.success(`Default screen set to ${option.label}.`);
+                      toast.success(`Default screen: ${option.label}.`);
                     }}
                     className="w-full flex items-center justify-between py-3 cursor-pointer"
                     style={{
@@ -1105,7 +1105,7 @@ export function SettingsScreen() {
                     onClick={() => {
                       setDefaultCollectionSort(option.value);
                       setShowDefaultSortPicker(false);
-                      toast.success(`Default sort set to ${option.label}.`);
+                      toast.success(`Default sort: ${option.label}.`);
                     }}
                     className="w-full flex items-center justify-between py-3 cursor-pointer"
                     style={{

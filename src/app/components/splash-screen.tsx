@@ -179,7 +179,7 @@ export function SplashScreen({
                     maxWidth: "340px",
                   }}
                 >
-                  Your OAuth token and a cached copy of your collection and wantlist, so the app loads fast. Purge tags, sessions, and follows live only here. Nothing changes on Discogs unless you tap the button that does it. Delete All My Data in Settings removes everything.
+                  Your OAuth token and a cached copy of your collection and Wantlist, so the app loads fast. Purge tags, sessions, and follows live only here. Nothing changes on Discogs unless you tap the button that does it. Delete All My Data in Settings removes everything.
                 </motion.p>
               )}
             </AnimatePresence>

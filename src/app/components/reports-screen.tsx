@@ -2074,7 +2074,7 @@ export function ReportsScreen() {
               color: "var(--c-text-muted)",
             }}
           >
-            {albums.length} collected · {wants.length} on wantlist
+            {albums.length} collected · {wants.length} on Wantlist
           </p>
         </div>
       </div>
