@@ -5,6 +5,7 @@ import { convexTest } from "convex-test";
 import { api } from "./_generated/api";
 import schema from "./schema";
 import { toWantRow, type SyncedWant } from "./cacheRows";
+import { BLANK_NOTE, noteForDiscogs, noteFromDiscogs } from "./wantNote";
 
 const modules = import.meta.glob("./**/*.ts");
 
@@ -107,7 +108,11 @@ function stubDiscogs(opts: {
         signed,
       });
       if (method === "POST" && /\/wants\/\d+$/.test(url)) {
-        return opts.edit ? opts.edit() : json({ id: 1, notes: "ok" });
+        if (opts.edit) return opts.edit();
+        // Like the real one: a blank note is ignored and the old one comes
+        // back, with a 200 (live edit, 2026-12-09).
+        const sent = JSON.parse(String(init?.body ?? "{}")).notes;
+        return json({ id: 1, notes: typeof sent === "string" && sent.trim() ? sent : "old note" });
       }
       if (url.includes(`/users/${OTHER}/wants`)) {
         const wants = opts.followedWants?.() ?? [];
@@ -231,6 +236,16 @@ describe("want notes arrive with the sync", () => {
     expect((await wantRows(t))[0].notes).toBe("");
   });
 
+  it("reads the invisible note that clearing leaves on Discogs as no note", async () => {
+    const t = convexTest(schema, modules);
+    await seed(t);
+    stubDiscogs({ wants: () => [discogsWant(1, "under $40")] });
+    await t.action(api.discogs.syncSelf, { sessionToken: TOKEN });
+    stubDiscogs({ wants: () => [discogsWant(1, BLANK_NOTE)] });
+    await t.action(api.discogs.syncSelf, { sessionToken: TOKEN });
+    expect((await wantRows(t))[0].notes).toBe("");
+  });
+
   it("does not rewrite a legacy row (no notes field) that has no note", async () => {
     const t = convexTest(schema, modules);
     await seed(t);
@@ -256,6 +271,18 @@ describe("want notes arrive with the sync", () => {
     const result = await t.action(api.discogs.syncSelf, { sessionToken: TOKEN });
     expect(result.wantDiff.updated).toBe(1);
     expect((await wantRows(t))[0].notes).toBe("check the matrix");
+  });
+});
+
+describe("blank notes", () => {
+  it("never sends Discogs something it would ignore", () => {
+    for (const blank of ["", " ", "\n", "\u00a0", BLANK_NOTE]) expect(noteForDiscogs(blank).trim()).not.toBe("");
+    expect(noteForDiscogs(" first press\nonly ")).toBe(" first press\nonly ");
+  });
+
+  it("reads a blank or missing note as none, and leaves the rest alone", () => {
+    for (const blank of ["", " \n", BLANK_NOTE, undefined, null, 3]) expect(noteFromDiscogs(blank)).toBe("");
+    expect(noteFromDiscogs("under $40\nwith insert")).toBe("under $40\nwith insert");
   });
 });
 
@@ -343,13 +370,29 @@ describe("discogs.proxyEditWantNotes", () => {
     expect(JSON.parse(post.body!).notes).toBe(note);
   });
 
-  it("sends \"\" to clear the note", async () => {
+  it("clears with the invisible note, because Discogs ignores a blank one", async () => {
     const t = convexTest(schema, modules);
     await seed(t);
     const calls = stubDiscogs({});
+    for (const blank of ["", "  \n"]) expect(await edit(t, blank)).toBeNull();
+    const posts = calls.filter((c) => c.method === "POST");
+    expect(posts.map((p) => JSON.parse(p.body!))).toEqual([{ notes: BLANK_NOTE }, { notes: BLANK_NOTE }]);
+  });
+
+  it("throws when Discogs says OK but kept the note", async () => {
+    const t = convexTest(schema, modules);
+    await seed(t);
+    stubDiscogs({ edit: () => json({ id: 1, notes: "old note" }) });
+    await expect(edit(t, "")).rejects.toThrow(/kept the note/);
+  });
+
+  it("accepts a clear whose reply can't be read", async () => {
+    const t = convexTest(schema, modules);
+    await seed(t);
+    stubDiscogs({
+      edit: () => new Response(null, { status: 204, headers: { "X-Discogs-Ratelimit-Remaining": "60" } }),
+    });
     expect(await edit(t, "")).toBeNull();
-    const post = calls.find((c) => c.method === "POST")!;
-    expect(JSON.parse(post.body!)).toEqual({ notes: "" });
   });
 
   it("ignores the client-supplied username and uses the token's own", async () => {
