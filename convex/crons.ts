@@ -13,4 +13,13 @@ crons.daily(
   internal.discogs.marketValueDrip
 );
 
+// Inactive accounts (audit D-06): after 12 months without use, delete the
+// account's cached Discogs data and token. Does nothing unless the
+// HG_INACTIVE_CLEANUP env var says "report" or "clear" (inactiveAccounts.ts).
+crons.monthly(
+  "inactive account cleanup",
+  { day: 1, hourUTC: 10, minuteUTC: 0 },
+  internal.inactiveAccounts.run
+);
+
 export default crons;

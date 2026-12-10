@@ -24,8 +24,13 @@ export default defineSchema({
   users: defineTable({
     discogs_username: v.string(),
     discogs_avatar_url: v.optional(v.string()),
-    access_token: v.string(),
-    token_secret: v.string(),
+    // The Discogs OAuth token. Every login writes both; absent means it was
+    // deleted after 12 months without use (inactiveAccounts.ts).
+    access_token: v.optional(v.string()),
+    token_secret: v.optional(v.string()),
+    // Set by the inactive-account cleanup: when it started on this account,
+    // and whether it finished. A sync newer than `at` has rebuilt the caches.
+    discogs_cleared: v.optional(v.object({ at: v.number(), done: v.boolean() })),
     // LEGACY single-token session fields — still honored read-only by
     // authenticateUser so existing devices stay signed in, but new logins
     // write to the sessions table instead. Remove once all legacy tokens

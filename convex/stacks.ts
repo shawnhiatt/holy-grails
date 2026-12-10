@@ -10,6 +10,7 @@ import {
   rebuildCopyIds,
   releaseIdsForCopies,
 } from "./copies";
+import { isCacheCleared } from "./inactiveAccounts";
 import { evaluateStackRule, type RuleAlbum, type StackRule } from "./stackRules";
 
 export const getByUsername = query({
@@ -384,6 +385,16 @@ export const getShared = query({
       .first();
 
     if (!stack) return null;
+
+    // The owner's cached collection was deleted after 12 months without use
+    // (inactiveAccounts.ts), so there is nothing to show: the page says the
+    // session is no longer shared instead of listing 0 releases. share_id
+    // stays, so the same link works again once they return and sync.
+    const owner = await ctx.db
+      .query("users")
+      .withIndex("by_username", (q) => q.eq("discogs_username", stack.discogs_username))
+      .first();
+    if (owner && isCacheCleared(owner)) return null;
 
     /** The whitelist. Adding a field here widens what a link exposes. */
     const display = (row: {
