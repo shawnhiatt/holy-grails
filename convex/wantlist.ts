@@ -171,6 +171,32 @@ export const addItem = mutation({
   },
 });
 
+/**
+ * Write the owner's private note on a want into the cache (DW-08), after
+ * discogs.proxyEditWantNotes has saved it on Discogs. Patches only the
+ * caller's own row (the username comes from the session); no row, no-op.
+ * Answers null on purpose: convex-swift's no-result calls throw on any other
+ * answer. "" means no note.
+ */
+export const updateNotes = mutation({
+  args: {
+    sessionToken: v.string(),
+    release_id: v.number(),
+    notes: v.string(),
+  },
+  handler: async (ctx, args): Promise<null> => {
+    const user = await authenticateUser(ctx, args.sessionToken);
+    const existing = await ctx.db
+      .query("wantlist")
+      .withIndex("by_username_release", (q) =>
+        q.eq("discogs_username", user.discogs_username).eq("release_id", args.release_id)
+      )
+      .first();
+    if (existing) await ctx.db.patch(existing._id, { notes: args.notes });
+    return null;
+  },
+});
+
 export const removeItem = mutation({
   args: {
     sessionToken: v.string(),

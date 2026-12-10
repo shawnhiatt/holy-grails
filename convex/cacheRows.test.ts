@@ -5,6 +5,7 @@ import {
   planCacheDiff,
   toCollectionRow,
   toWantRow,
+  wantSignature,
   wantRowFields,
   type SyncedAlbum,
   type SyncedWant,
@@ -53,6 +54,7 @@ const fullWant: SyncedWant = {
   discCount: 1,
   artistIds: [97545],
   dateAdded: "2025-01-02",
+  notes: "first press only",
   priority: false,
 };
 
@@ -88,10 +90,32 @@ describe("toWantRow", () => {
     expect(definedKeys(toWantRow(fullWant))).toEqual(Object.keys(wantRowFields).sort());
   });
 
+  it("always writes a string for notes, so patching clears a deleted note", () => {
+    expect(toWantRow(fullWant).notes).toBe("first press only");
+    expect(toWantRow({ ...fullWant, notes: undefined }).notes).toBe("");
+  });
+
   it("stores empty thumb and format as absent, not empty strings", () => {
     const row = toWantRow({ ...fullWant, thumb: "", format: "" });
     expect(row.thumb).toBeUndefined();
     expect(row.format).toBeUndefined();
+  });
+});
+
+describe("wantSignature notes", () => {
+  it("treats a legacy row (no notes) and an empty note as the same", () => {
+    const { notes: _n, ...legacy } = toWantRow({ ...fullWant, notes: "" });
+    expect(wantSignature(legacy)).toBe(wantSignature(toWantRow({ ...fullWant, notes: "" })));
+    expect(wantSignature(legacy)).toBe(wantSignature({ ...legacy, notes: "" }));
+  });
+
+  it("changes when the note does", () => {
+    expect(wantSignature(toWantRow({ ...fullWant, notes: "a" }))).not.toBe(
+      wantSignature(toWantRow({ ...fullWant, notes: "b" }))
+    );
+    expect(wantSignature(toWantRow({ ...fullWant, notes: "a" }))).not.toBe(
+      wantSignature(toWantRow({ ...fullWant, notes: "" }))
+    );
   });
 });
 

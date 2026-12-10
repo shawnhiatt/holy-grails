@@ -73,6 +73,11 @@ export const wantRowFields = {
   artistIds: v.optional(v.array(v.number())),
   /** Discogs `date_added`, "YYYY-MM-DD" (same shape `collection` stores). */
   dateAdded: v.optional(v.string()),
+  /** The owner's private Discogs note on the want. `toWantRow` always writes a
+   *  string ("" = none): the sync applies rows with `ctx.db.patch`, which
+   *  leaves a field alone when it is undefined, so a note deleted on
+   *  discogs.com would never clear. Optional only for legacy rows. */
+  notes: v.optional(v.string()),
   priority: v.boolean(),
 };
 
@@ -120,6 +125,9 @@ export interface SyncedWant {
   discCount?: number;
   artistIds?: number[];
   dateAdded?: string;
+  /** Present only on the signed-in user's own sync (see fetchWantlistInternal);
+   *  absent for every other caller, which is how a note can't leak. */
+  notes?: string;
   priority: boolean;
 }
 
@@ -167,6 +175,8 @@ export function toWantRow(w: SyncedWant) {
     discCount: w.discCount,
     artistIds: w.artistIds,
     dateAdded: w.dateAdded,
+    // Always a string, never undefined — see wantRowFields.notes.
+    notes: w.notes ?? "",
     priority: w.priority,
   };
 }
@@ -247,6 +257,9 @@ export function wantSignature(w: WantRowLike): string {
     w.discCount ?? null,
     w.artistIds ?? null,
     w.dateAdded ?? null,
+    // undefined (a row from before DW-08) and "" are the same: no note, so
+    // the first sync after deploy doesn't rewrite every want.
+    w.notes ?? "",
     w.priority,
   ]);
 }
