@@ -310,6 +310,12 @@ export default defineSchema({
     styles: v.optional(v.array(v.string())),
     discCount: v.optional(v.number()),
     artistIds: v.optional(v.array(v.number())),
+    // The owner's private note on the want ("first press only", "under $40"),
+    // Discogs' wantlist `notes`. Owner-only: never copied to followed_items,
+    // following_feed or the share page. Optional: absent = the row hasn't
+    // synced since DW-08; "" = no note. A sync always writes a string, so a
+    // note cleared on discogs.com clears here too (patch skips undefined).
+    notes: v.optional(v.string()),
     priority: v.boolean(),
   })
     .index("by_username", ["discogs_username"])

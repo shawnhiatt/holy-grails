@@ -303,6 +303,8 @@ interface CollectionPage {
 
 interface DiscogsWant {
   id: number;
+  /** The owner's private note. Plain string; "" or absent when none. */
+  notes?: string;
   basic_information: {
     id: number;
     master_id?: number;
@@ -764,17 +766,26 @@ interface ProxyWant {
   /** Discogs `date_added`, normalized to "YYYY-MM-DD" to match the shape the
    *  collection stores, so one parser reads both. */
   dateAdded?: string;
+  /** The owner's private note. Set ONLY when fetchWantlistInternal is asked
+   *  for it (the signed-in user's own sync) — absent everywhere else. */
+  notes?: string;
   priority: boolean;
 }
 
 /**
- * Fetch a user's full wantlist (paginated). Shared by proxyFetchWantlist and
- * the server-side sync loop.
+ * Fetch a user's full wantlist (paginated). Shared by proxyFetchWantlist, the
+ * followed-user sync and the server-side own-sync loop.
+ *
+ * `includeNotes` is the owner-only switch for Discogs' private want notes
+ * (DW-08). It is off by default and only `syncSelf` turns it on, so a note
+ * can't reach proxyFetchWantlist's caller, followed_items or anything built
+ * from a followed user's wantlist.
  */
 async function fetchWantlistInternal(
   creds: Creds,
   username: string,
-  onProgress?: (fetched: number, total: number) => Promise<void>
+  onProgress?: (fetched: number, total: number) => Promise<void>,
+  includeNotes = false
 ): Promise<ProxyWant[]> {
   const wants: ProxyWant[] = [];
   let page = 1;
@@ -820,6 +831,11 @@ async function fetchWantlistInternal(
         discCount: discCountOf(bi.formats),
         artistIds: artistIdsOf(bi.artists),
         dateAdded: w.date_added ? w.date_added.split("T")[0] : undefined,
+        // "" when there is no note (or the field is missing): the cache write
+        // has to carry a value to clear one deleted on discogs.com.
+        ...(includeNotes && username.toLowerCase() === creds.username.toLowerCase()
+          ? { notes: typeof w.notes === "string" ? w.notes : "" }
+          : {}),
         priority: false,
       });
     }
@@ -1246,7 +1262,8 @@ export const syncSelf = action({
         wants = await fetchWantlistInternal(
           creds,
           creds.username,
-          (fetched, total) => setStatus("wantlist", fetched, total)
+          (fetched, total) => setStatus("wantlist", fetched, total),
+          true // notes are the owner's: only their own sync reads them
         );
       } catch (e: any) {
         if (hasStatus(e, 403)) {
@@ -1761,6 +1778,46 @@ export const proxyAddToWantlist = action({
       dateAdded: (data?.date_added || new Date().toISOString()).split("T")[0],
       priority: false,
     };
+  },
+});
+
+// 10b. Edit a want's private note (DW-08).
+//
+// POST /users/{username}/wants/{release_id} with a JSON body, the same call
+// shape proxyMoveToFolder and the instance rating use (so there are no query
+// parameters to put in the OAuth signature; the JSON body is not part of the
+// signature base string). "" clears the note. Returns null on purpose:
+// convex-swift's no-result calls throw on any other answer. The caller writes
+// the cache afterwards (wantlist.updateNotes), the PWA's write rule.
+export const proxyEditWantNotes = action({
+  args: {
+    sessionToken: v.string(),
+    /** Accepted for symmetry with the neighbours, ignored: the URL always
+     *  uses the token's own username. */
+    username: v.string(),
+    releaseId: v.number(),
+    notes: v.string(),
+  },
+  handler: async (ctx, args): Promise<null> => {
+    const creds = await ctx.runQuery(
+      internal.discogsHelpers.getUserCredentials,
+      { sessionToken: args.sessionToken }
+    );
+    const url = `${BASE}/users/${encodeURIComponent(creds.username)}/wants/${args.releaseId}`;
+    const res = await discogsFetch(
+      "POST",
+      url,
+      creds.access_token,
+      creds.token_secret,
+      JSON.stringify({ notes: args.notes })
+    );
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      throw new Error(
+        `Failed to save note on release ${args.releaseId} (${res.status})${body ? ": " + body : ""}`
+      );
+    }
+    return null;
   },
 });
 
