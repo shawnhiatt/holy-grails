@@ -109,6 +109,8 @@ export function SettingsScreen() {
     clearPlayHistory,
     clearFollowedUsers,
     clearWantlistPriorities,
+    shareActivity,
+    setShareActivity,
   } = useApp();
 
   const [confirmAction, setConfirmAction] = useState<string | null>(null);
@@ -116,6 +118,25 @@ export function SettingsScreen() {
   const [switchingTo, setSwitchingTo] = useState<string | null>(null);
   const [motionDenied, setMotionDenied] = useState(false);
   const [showFolders, setShowFolders] = useState(false);
+
+  // The opt-in ShareActivityPrompt points here ("You can change this any time
+  // in Settings"). The pending value moves the switch at once; a failed save
+  // drops it, so the switch goes back to what the server has.
+  const [pendingShare, setPendingShare] = useState<boolean | null>(null);
+  const sharesActivity = pendingShare ?? shareActivity ?? false;
+  const handleShareToggle = async () => {
+    if (pendingShare !== null) return;
+    const next = !sharesActivity;
+    setPendingShare(next);
+    try {
+      await setShareActivity(next);
+    } catch (err) {
+      console.error("[Share Activity] Failed:", err);
+      toast.error("Couldn't save. Try again.");
+    } finally {
+      setPendingShare(null);
+    }
+  };
 
   // ── Feedback ──
   // The admin inbox is gated server-side (bugReports.listAll returns null for
@@ -847,6 +868,22 @@ export function SettingsScreen() {
         </section>
 
         <section className="mt-6">
+          <SettingsCard title="Following">
+            <SettingRow
+              title="Share my activity"
+              description="Followers who use Holy Grails can see your play counts and recent listens."
+            >
+              <Toggle
+                label="Share my activity"
+                checked={sharesActivity}
+                onChange={handleShareToggle}
+                isDarkMode={isDarkMode}
+              />
+            </SettingRow>
+          </SettingsCard>
+        </section>
+
+        <section className="mt-6">
           <SettingsCard title="Data">
             <ActionRow label="Clear Purge Data" onClick={() => setConfirmAction("Purge data")} />
             <ActionRow label="Clear Sessions" onClick={() => setConfirmAction("Sessions")} />
@@ -883,6 +920,9 @@ export function SettingsScreen() {
                 Want out? Delete All My Data above removes everything on our side, and you can revoke access anytime at discogs.com{" → "}Settings{" → "}Applications.
               </p>
             </div>
+            <SettingRow title="Privacy policy" href="/privacy">
+              <RowChevron />
+            </SettingRow>
           </SettingsCard>
         </section>
 
@@ -1257,18 +1297,21 @@ function SettingsCard({
 
 /**
  * One setting. Pass `onClick` for a drill-in row — the whole row becomes the
- * target rather than just the value text beside the chevron.
+ * target rather than just the value text beside the chevron. Pass `href` for
+ * one that leaves the app for a static page.
  */
 function SettingRow({
   title,
   description,
   onClick,
+  href,
   disabled,
   children,
 }: {
   title: string;
   description?: React.ReactNode;
   onClick?: () => void;
+  href?: string;
   disabled?: boolean;
   children?: React.ReactNode;
 }) {
@@ -1293,6 +1336,17 @@ function SettingRow({
     </>
   );
 
+  if (href) {
+    return (
+      <a
+        href={href}
+        className="block px-4 py-3 tappable"
+        style={{ ...ROW_BORDER, textDecoration: "none", touchAction: "manipulation" }}
+      >
+        {body}
+      </a>
+    );
+  }
   if (onClick) {
     return (
       <button

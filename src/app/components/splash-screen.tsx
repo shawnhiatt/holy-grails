@@ -143,7 +143,8 @@ export function SplashScreen({
                 marginTop: "16px",
               }}
             >
-              Logs in with Discogs — we never see your password.{" "}
+              Logs in with Discogs — we never see your password.
+              <br />
               <button
                 onClick={() => setShowDataNote((v) => !v)}
                 style={{
@@ -160,6 +161,10 @@ export function SplashScreen({
               >
                 What we store
               </button>
+              {" · "}
+              <a href="/privacy" style={{ color: "#D1D8DF", textDecoration: "underline" }}>
+                Privacy policy
+              </a>
             </p>
             <AnimatePresence>
               {showDataNote && (
