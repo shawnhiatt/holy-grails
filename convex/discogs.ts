@@ -5,6 +5,7 @@ import { action, internalAction } from "./_generated/server";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import crypto from "crypto";
+import { isBlankNote, noteForDiscogs, noteFromDiscogs } from "./wantNote";
 import { MARKET_STALE_MS, MARKET_WANTED_STALE_MS, MARKET_BATCH_SIZE, MARKET_CURRENCY } from "./marketValue";
 import {
   albumSignature,
@@ -834,7 +835,7 @@ async function fetchWantlistInternal(
         // "" when there is no note (or the field is missing): the cache write
         // has to carry a value to clear one deleted on discogs.com.
         ...(includeNotes && username.toLowerCase() === creds.username.toLowerCase()
-          ? { notes: typeof w.notes === "string" ? w.notes : "" }
+          ? { notes: noteFromDiscogs(w.notes) }
           : {}),
         priority: false,
       });
@@ -1786,7 +1787,8 @@ export const proxyAddToWantlist = action({
 // POST /users/{username}/wants/{release_id} with a JSON body, the same call
 // shape proxyMoveToFolder and the instance rating use (so there are no query
 // parameters to put in the OAuth signature; the JSON body is not part of the
-// signature base string). "" clears the note. Returns null on purpose:
+// signature base string). "" clears the note, which Discogs only does for an
+// invisible character (see wantNote.ts). Returns null on purpose:
 // convex-swift's no-result calls throw on any other answer. The caller writes
 // the cache afterwards (wantlist.updateNotes), the PWA's write rule.
 export const proxyEditWantNotes = action({
@@ -1809,13 +1811,19 @@ export const proxyEditWantNotes = action({
       url,
       creds.access_token,
       creds.token_secret,
-      JSON.stringify({ notes: args.notes })
+      JSON.stringify({ notes: noteForDiscogs(args.notes) })
     );
     if (!res.ok) {
       const body = await res.text().catch(() => "");
       throw new Error(
         `Failed to save note on release ${args.releaseId} (${res.status})${body ? ": " + body : ""}`
       );
+    }
+    // Discogs answers 200 even when it ignores a clear, and replies with the
+    // note it kept. Don't tell the person it's gone when it isn't.
+    if (isBlankNote(args.notes)) {
+      const kept = await res.json().then((d) => noteFromDiscogs(d?.notes), () => "");
+      if (kept) throw new Error(`Discogs kept the note on release ${args.releaseId}`);
     }
     return null;
   },
