@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy · Holy Grails</title>
+<meta name="description" content="What Holy Grails stores, who else handles it, and how to delete it.">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:wght@400;500;600&display=swap">
+<!-- Every statement here describes what the code does. If you change what is stored, who
+     receives it or what "Delete all data" removes, change this page in the same commit. -->
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #F9F9FA; --text: #16181C; --muted: #4B5563; --line: #D9DDE3; --link: #00527A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0C0F13; --text: #E9EBEE; --muted: #A7AEB9; --line: #262B33; --link: #EBFD00; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 400 17px/1.6 "DM Sans", system-ui, -apple-system, sans-serif;
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+  }
+  main { max-width: 40rem; margin: 0 auto; padding-block: 56px 96px; }
+  h1, h2 { font-family: "Bricolage Grotesque", system-ui, sans-serif; text-wrap: balance; }
+  h1 { font-size: 40px; line-height: 1.1; font-weight: 700; margin: 0 0 8px; }
+  h2 { font-size: 22px; line-height: 1.25; font-weight: 600; margin: 48px 0 12px; }
+  p, ul, dl { margin: 0 0 16px; text-wrap: pretty; }
+  ul { padding-left: 1.2em; }
+  li { margin-bottom: 8px; }
+  dt { font-weight: 600; }
+  dd { margin: 0 0 16px; color: var(--muted); }
+  a { color: var(--link); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; border-radius: 2px; }
+  .date { color: var(--muted); margin-bottom: 32px; }
+  .home { display: inline-block; margin-bottom: 40px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="home" href="/">Holy Grails</a>
+  <h1>Privacy</h1>
+  <p class="date">Last updated December 9, 2026</p>
+
+  <p>Holy Grails is a companion app for your Discogs collection, on the web and on iPhone. It's made by Shawn Hiatt, an independent developer. This page says what the app stores, who else handles it, and how to delete it.</p>
+  <p>The short version: we store what the app needs to work. We don't sell your data, show ads, or track you across other apps and websites.</p>
+
+  <h2>What we store</h2>
+  <dl>
+    <dt>Your Discogs account</dt>
+    <dd>Your Discogs username, your profile picture's address, and the access token Discogs gives us when you log in. You log in on Discogs, so we never see your password.</dd>
+    <dt>A copy of your collection and Wantlist</dt>
+    <dd>The releases, folders, conditions, ratings, notes and custom fields from Discogs, and your collection's estimated value. Keeping a copy is what makes the app fast.</dd>
+    <dt>What you add in Holy Grails</dt>
+    <dd>Keep, Maybe and Cut verdicts, plays, sessions, Wantlist priorities, the collectors you follow, your settings, and your last 8 searches in Look It Up.</dd>
+    <dt>Collectors you follow</dt>
+    <dd>A copy of what their Discogs profile already shows publicly: their collection and Wantlist.</dd>
+    <dt>Problem reports</dt>
+    <dd>If you send one from the website: your message, a screenshot if you attach one, recent error messages, and details such as your browser, screen size and number of releases. You can see the list of details before you send it.</dd>
+  </dl>
+  <p>On your device, the app keeps you logged in. The website uses browser storage for this and sets no cookies of its own. The iPhone app uses the Keychain, and also keeps a copy of your collection so it opens offline.</p>
+
+  <h2>Camera, microphone and photos</h2>
+  <p>The app uses these only when you start a feature that needs them.</p>
+  <ul>
+    <li><strong>Scan Cover</strong> sends the photo you take or choose to Anthropic, whose AI model works out the artist and title. We don't keep the photo. We do keep the time of recent scans, to limit how many one account can make.</li>
+    <li><strong>Scan Barcode</strong> reads the barcode and looks up the number on Discogs.</li>
+    <li><strong>Listen</strong>, on iPhone, uses the microphone for a few seconds and sends Apple an audio fingerprint to recognize the song. We never receive or keep the sound.</li>
+    <li><strong>Add to Apple Music</strong>, on iPhone, searches Apple's catalog for a session's releases and makes a playlist in your library.</li>
+    <li><strong>Photos:</strong> the app sees only a photo you choose for Scan Cover. Saving a share card adds a picture and gives us no access to the rest.</li>
+  </ul>
+
+  <h2>Who else handles your data</h2>
+  <p>We use these companies to run Holy Grails. They may process data in the United States.</p>
+  <ul>
+    <li><strong>Discogs</strong>, where your collection comes from. We change something there only when you use a button that does it, such as Add to Wantlist or saving your notes.</li>
+    <li><a href="https://www.convex.dev/legal/privacy">Convex</a> runs our database and server.</li>
+    <li><a href="https://vercel.com/legal/privacy-policy">Vercel</a> hosts the website.</li>
+    <li><a href="https://www.anthropic.com/legal/privacy">Anthropic</a> identifies Scan Cover photos.</li>
+    <li><a href="https://www.apple.com/legal/privacy/">Apple</a> provides Listen and Apple Music on iPhone.</li>
+    <li><a href="https://sentry.io/privacy/">Sentry</a> receives a technical report if the website crashes. The iPhone app doesn't use Sentry, but Apple may share crash details with us if you allow that in your iPhone's settings.</li>
+    <li><a href="https://policies.google.com/privacy">Google Fonts</a> and <a href="https://www.jsdelivr.com/terms/privacy-policy">jsDelivr</a> deliver fonts and an animation to the website. Like any website you load from, they see your IP address.</li>
+  </ul>
+
+  <h2>What other people can see</h2>
+  <ul>
+    <li><strong>Your plays are private</strong> unless you choose to share your activity. The app asks you, and you can change your answer in Settings on iPhone. If you share, other people using Holy Grails can see that you use it, your recent and most played releases, and your number of plays.</li>
+    <li><strong>A session is private</strong> unless you share its link. Anyone with the link can see the session's name and its releases, but not your username. You can stop sharing at any time.</li>
+    <li><strong>Your Discogs collection and Wantlist</strong> follow your privacy settings on Discogs.</li>
+  </ul>
+
+  <h2>How long we keep it, and how to delete it</h2>
+  <p>We keep your data until you delete it. Logging out doesn't delete it.</p>
+  <p>To delete everything, go to Settings and choose <strong>Delete all data</strong> (<strong>Delete All My Data</strong> on the website). This removes your account and everything listed under "What we store" from our database. It doesn't change your Discogs account. To also cut off our access, go to Settings, then Applications, on discogs.com.</p>
+  <p>Some copies can outlast that:</p>
+  <ul>
+    <li>Database backups, which we delete within 30 days.</li>
+    <li>If someone follows you, their copy of your Discogs collection and Wantlist. It comes from your public Discogs page. If you make that private, their copy is cleared the next time it updates.</li>
+    <li>Crash reports already sent to Sentry.</li>
+  </ul>
+
+  <h2>Your choices</h2>
+  <p>You can ask us for a copy of your data, or ask us to correct or delete it, wherever you live. You can turn off the camera, microphone, photo and Apple Music permissions in your iPhone's settings, and the rest of the app will keep working.</p>
+
+  <h2>Children</h2>
+  <p>Holy Grails isn't meant for children under 13, and we don't knowingly collect their data.</p>
+
+  <h2>Changes and contact</h2>
+  <p>If this policy changes, we'll update this page and the date at the top. For questions or requests, write to <a href="mailto:hello@shawnhiatt.com">hello@shawnhiatt.com</a>.</p>
+  <p>Holy Grails uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs.</p>
+</main>
+</body>
+</html>
