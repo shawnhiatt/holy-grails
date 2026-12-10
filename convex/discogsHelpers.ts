@@ -17,6 +17,11 @@ export const getUserCredentials = internalQuery({
   handler: async (ctx, args) => {
     const user = await resolveSession(ctx, args.sessionToken);
     if (!user) throw new Error("Unauthorized");
+    // The token is only ever deleted from an account unused for 12 months
+    // (inactiveAccounts.ts), whose sessions are long expired, and a login
+    // writes a new one. Should the two ever disagree, signing in again is the
+    // fix, so say the same thing as for an ended session.
+    if (!user.access_token || !user.token_secret) throw new Error("Unauthorized");
     return {
       username: user.discogs_username,
       access_token: user.access_token,

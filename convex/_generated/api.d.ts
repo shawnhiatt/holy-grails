@@ -25,6 +25,7 @@ import type * as discogsHelpers from "../discogsHelpers.js";
 import type * as followed_items from "../followed_items.js";
 import type * as following from "../following.js";
 import type * as following_feed from "../following_feed.js";
+import type * as inactiveAccounts from "../inactiveAccounts.js";
 import type * as last_played from "../last_played.js";
 import type * as marketValue from "../marketValue.js";
 import type * as market_values from "../market_values.js";
@@ -67,6 +68,7 @@ declare const fullApi: ApiFromModules<{
   followed_items: typeof followed_items;
   following: typeof following;
   following_feed: typeof following_feed;
+  inactiveAccounts: typeof inactiveAccounts;
   last_played: typeof last_played;
   marketValue: typeof marketValue;
   market_values: typeof market_values;
