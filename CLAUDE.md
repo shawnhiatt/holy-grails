@@ -701,7 +701,8 @@ viewer must:
 `shareActivity === undefined` — this covers both new users and existing
 users who predate the field. It is not dismissable. `showSharePrompt` is
 derived reactively in `app-context.tsx` and clears automatically once
-`setShareActivity` resolves in Convex.
+`setShareActivity` resolves in Convex. The answer can be changed in
+Settings → Following → Share my activity, as the prompt says.
 
 ---
 
