@@ -8,7 +8,8 @@ import crypto from "crypto";
 import { MARKET_STALE_MS, MARKET_WANTED_STALE_MS, MARKET_BATCH_SIZE, MARKET_CURRENCY } from "./marketValue";
 import {
   albumSignature,
-  stickyCopies,
+  collectionSyncKeying,
+  everyCopyEnabled,
   syncCacheInChunks,
   toCollectionRow,
   toWantRow,
@@ -719,7 +720,8 @@ async function fetchCollectionInternal(
   }
 
   // Every copy (DW-04): no dedupe here any more. Each caller decides — syncSelf
-  // keeps one copy per release with the sticky rule (stickyCopies), and
+  // keeps every copy with HG_EVERY_COPY on, otherwise one copy per release
+  // with the sticky rule (cacheRows.collectionSyncKeying), and
   // syncFollowedUser keeps one row per release (friends see releases).
 
   // Build rich folder list for client — "All" is a virtual folder (id 0)
@@ -1209,13 +1211,18 @@ export const syncSelf = action({
         removed: 0,
         updated: 0,
       };
+      // Every copy (DW-04e): with HG_EVERY_COPY on, one cache row per copy
+      // (diff keyed by instance id). Off — unset, the default — it stays the
+      // sticky one copy per release. A Convex env var, so it flips and rolls
+      // back without a deploy; read per sync, so a flip applies to the next.
+      const everyCopyOn = everyCopyEnabled(process.env.HG_EVERY_COPY);
+      const keying = collectionSyncKeying<Id<"collection">, ReturnType<typeof toCollectionRow>>(everyCopyOn);
       if (!collectionPrivate)
         collDiff = await syncCacheInChunks<Id<"collection">, ReturnType<typeof toCollectionRow>>({
           incoming: albums.map(toCollectionRow),
-          keyOf: (row) => row.releaseId,
+          keyOf: keying.keyOf,
           signatureOf: albumSignature,
-          // One copy per release, and the one already cached (DW-04).
-          prepare: stickyCopies,
+          prepare: keying.prepare,
           readPage: (cursor) =>
             ctx.runQuery(internal.collection.syncSignaturesPage, {
               username: creds.username,
@@ -1224,6 +1231,7 @@ export const syncSelf = action({
           writeChunk: (chunk) =>
             ctx.runMutation(internal.collection.applySyncChunk, {
               username: creds.username,
+              byInstance: keying.byInstance,
               ...chunk,
             }),
         });
@@ -1324,7 +1332,9 @@ export const syncSelf = action({
             }
           : null,
         folders,
-        albumCount: countReleases(albums),
+        // Copies with every copy on (collection counts count copies, as
+        // Discogs does — DW-04 Q6); distinct releases while it's off.
+        albumCount: everyCopyOn ? albums.length : countReleases(albums),
         wantCount: wants.length,
         collDiff,
         wantDiff,

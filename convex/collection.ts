@@ -3,6 +3,7 @@ import type { Doc } from "./_generated/dataModel";
 import { internalMutation, internalQuery, mutation, query, type MutationCtx } from "./_generated/server";
 import { authenticateUser } from "./authHelper";
 import { albumSignature, collectionRowFields } from "./cacheRows";
+import { pickDefaultCopy } from "./copies";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** The window `changeSummary` counts over. */
@@ -53,25 +54,15 @@ function addedAt(dateAdded: string): number {
   return Date.parse(dateAdded.trim());
 }
 
-export const getByUsername = query({
-  args: { sessionToken: v.string() },
-  handler: async (ctx, args) => {
-    const user = await authenticateUser(ctx, args.sessionToken);
-    return await ctx.db
-      .query("collection")
-      .withIndex("by_username", (q) =>
-        q.eq("discogsUsername", user.discogs_username)
-      )
-      .collect();
-  },
-});
-
 /**
- * Every copy (DW-04): the collection cache, one row per cached copy. The same
- * body as getByUsername under its own name, so a new client can subscribe to
- * it while getByUsername is kept for shipped builds — and deleted at the
- * DW-04e switch, which pushes any still-open old PWA tab through the
- * stale-build reload instead of letting it run against two-copy data.
+ * Every copy (DW-04): the collection cache, one row per cached copy. This is
+ * the only read of it. `getByUsername`, the same body under the old name, was
+ * deleted at the DW-04e switch on purpose: a client still subscribed to it is
+ * a build that folds verdicts by release, which shown two copies of a Cut
+ * release would show both as Cut — and Purge Cut would remove both from
+ * Discogs. The missing function sends an open old PWA tab through the
+ * stale-build reload (lib/stale-build.ts), and old native builds are behind
+ * the HG_MIN_NATIVE_BUILD gate. Do not bring the old name back as an alias.
  */
 export const getCopies = query({
   args: { sessionToken: v.string() },
@@ -162,7 +153,10 @@ export const replaceAll = mutation({
 const SIGNATURE_PAGE_SIZE = 500;
 
 /**
- * The sync's read of the cache: one page of (id, releaseId, signature). The
+ * The sync's read of the cache: one page of (id, releaseId, instanceId,
+ * signature). `key` is the release id; with the every-copy switch on, the
+ * sync re-keys each row by its `instanceId` (cacheRows.everyCopy), so the diff
+ * runs per copy. The
  * action pages through this, plans the diff in cacheRows.ts, and writes it
  * back through applySyncChunk — see chunkCacheDiff for why the reconcile no
  * longer happens inside one mutation. Internal: the username comes from the
@@ -193,24 +187,39 @@ export const syncSignaturesPage = internalQuery({
  * Apply one chunk of a planned sync diff. Every write re-checks ownership and
  * existence, because the plan was made from an earlier read: a row another
  * sync already deleted is re-inserted rather than patched, and an insert whose
- * release another sync already cached patches that row instead of duplicating
- * it.
+ * copy another sync already cached patches that row instead of duplicating it.
+ *
+ * "Already cached" means the same instance id first. With `byInstance` (the
+ * every-copy switch, DW-04e) that is the only match: a second copy of a
+ * release is a row of its own. Without it (the sticky one copy per release) an
+ * insert also falls back to the release's row, as before the switch.
  */
 export const applySyncChunk = internalMutation({
   args: {
     username: v.string(),
+    byInstance: v.optional(v.boolean()),
     inserts: v.array(v.object(collectionRowFields)),
     patches: v.array(v.object({ id: v.id("collection"), row: v.object(collectionRowFields) })),
     deletes: v.array(v.id("collection")),
   },
   handler: async (ctx, args) => {
     const upsert = async (row: (typeof args.inserts)[number]) => {
-      const existing = await ctx.db
+      const sameCopy = await ctx.db
         .query("collection")
-        .withIndex("by_username_and_release", (q) =>
-          q.eq("discogsUsername", args.username).eq("releaseId", row.releaseId)
+        .withIndex("by_username_and_instance", (q) =>
+          q.eq("discogsUsername", args.username).eq("instanceId", row.instanceId)
         )
         .first();
+      const existing =
+        sameCopy ??
+        (args.byInstance
+          ? null
+          : await ctx.db
+              .query("collection")
+              .withIndex("by_username_and_release", (q) =>
+                q.eq("discogsUsername", args.username).eq("releaseId", row.releaseId)
+              )
+              .first());
       if (existing) await ctx.db.patch(existing._id, row);
       else await ctx.db.insert("collection", { discogsUsername: args.username, ...row });
     };
@@ -238,7 +247,9 @@ export const applySyncChunk = internalMutation({
  * that copy. If the cache holds no row with it (the id went stale, e.g. a
  * folder move re-issued it), fall back to the release's row only when it is
  * the sole one — with two copies and no match there is no safe row, so none.
- * Without an instance id this is the old behaviour: the first row.
+ * Without an instance id (an old client) it is the release's default copy —
+ * the lowest instance id, the same rule as copies.ts — rather than whichever
+ * row the index happens to return first.
  */
 async function pickCopyRow(
   ctx: MutationCtx,
@@ -253,7 +264,7 @@ async function pickCopyRow(
     )
     .collect();
   if (rows.length === 0) return null;
-  if (instanceId === undefined) return rows[0];
+  if (instanceId === undefined) return pickDefaultCopy(rows);
   const exact = rows.find((r) => r.instanceId === instanceId);
   if (exact) return exact;
   return rows.length === 1 ? rows[0] : null;

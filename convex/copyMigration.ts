@@ -435,3 +435,38 @@ export const orphans = internalQuery({
     };
   },
 });
+
+/**
+ * The DW-04e switch's one-off: unset every user's `last_collection_count`, so
+ * both apps' launch probes see "no count recorded" and run a full sync on
+ * the next launch (PWA `shouldFullSync` and iOS `SyncProbe.hasChanged` both
+ * treat a missing count as changed). Without it, a user whose Discogs count
+ * hasn't moved would wait up to six hours — the age check — for their second
+ * copies to appear once HG_EVERY_COPY is on.
+ *
+ * Run it AFTER the deploy that deletes collection:getByUsername and BEFORE
+ * setting HG_EVERY_COPY: `npx convex run copyMigration:unsetCollectionCounts`.
+ * A page of users per mutation, scheduling the next page itself. Touches only
+ * that one field; the next sync writes it back. Safe to run again.
+ */
+export const unsetCollectionCounts = internalMutation({
+  args: { cursor: v.optional(v.union(v.string(), v.null())) },
+  handler: async (ctx, args) => {
+    const page = await ctx.db
+      .query("users")
+      .withIndex("by_username")
+      .paginate({ numItems: MIGRATION_USER_PAGE_SIZE, cursor: args.cursor ?? null });
+    let unset = 0;
+    for (const user of page.page) {
+      if (user.last_collection_count === undefined) continue;
+      await ctx.db.patch(user._id, { last_collection_count: undefined });
+      unset++;
+    }
+    if (!page.isDone) {
+      await ctx.scheduler.runAfter(0, internal.copyMigration.unsetCollectionCounts, {
+        cursor: page.continueCursor,
+      });
+    }
+    return { seen: page.page.length, unset, more: !page.isDone };
+  },
+});

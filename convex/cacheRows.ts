@@ -281,8 +281,9 @@ export interface CacheDiffPlan<Id extends string, Row> {
  * rows are left alone, and cached keys absent from the fetch delete. A key
  * cached more than once (a past race) keeps its first row and deletes the
  * rest. An incoming key seen twice keeps the first. (The collection sync runs
- * `stickyCopies` first, which leaves one copy per release and puts the cached
- * row to keep first among its duplicates.)
+ * a `prepare` first — see collectionSyncKeying: either `stickyCopies`, which
+ * leaves one copy per release and puts the cached row to keep first among its
+ * duplicates, or `everyCopy`, which keys both sides by instance id.)
  */
 export function planCacheDiff<Id extends string, Row>(
   cached: CachedSignature<Id>[],
@@ -377,6 +378,78 @@ export function stickyCopies<Id extends string, Row extends { releaseId: number;
     else orderedCached.push(...rows);
   }
   return { cached: orderedCached, incoming: kept };
+}
+
+/**
+ * The every-copy switch (DW-04e): keep every copy the user owns, one cache
+ * row per Discogs instance id, instead of the sticky one per release.
+ *
+ * Both sides are keyed by instance id: the cached rows' key becomes their
+ * `instanceId` (the signature read hands it back beside the release id), and
+ * an incoming instance id seen twice keeps its first row. What that does at
+ * the moment the switch flips, with the cache holding the sticky copy of each
+ * release:
+ *   - the cached copy matches its own incoming copy by instance id, so it is
+ *     patched or left alone — its verdict and plays (keyed by instance id in
+ *     their own tables, which the sync never touches) stay on it;
+ *   - every other copy of the release is a new key and is inserted fresh,
+ *     with no verdict and no plays;
+ *   - nothing is deleted unless that copy really left Discogs.
+ * Turning the switch off again (rollback) goes back to `stickyCopies`, which
+ * keeps the lowest cached copy and deletes the other rows; their verdicts and
+ * plays stay on their instance ids and come back when it is turned on again.
+ */
+export function everyCopy<Id extends string, Row extends { instanceId: number }>(
+  cached: CachedSignature<Id>[],
+  incoming: Row[]
+): { cached: CachedSignature<Id>[]; incoming: Row[] } {
+  const seen = new Set<number>();
+  const kept: Row[] = [];
+  for (const row of incoming) {
+    if (seen.has(row.instanceId)) continue;
+    seen.add(row.instanceId);
+    kept.push(row);
+  }
+  return {
+    // `instanceId` is required on every collection row; a signature read
+    // without one would be a bug, and keying it by its release id would
+    // quietly reintroduce the per-release diff for that row.
+    cached: cached.map((c) => {
+      if (c.instanceId === undefined) throw new Error("everyCopy: cached row without an instanceId");
+      return { ...c, key: c.instanceId };
+    }),
+    incoming: kept,
+  };
+}
+
+/**
+ * Whether `HG_EVERY_COPY` turns the switch on. Off unless set to 1/true/on
+ * (case-insensitive): an unset or mistyped var leaves the sticky one copy per
+ * release in place, which is the safe side — the switch must never turn on by
+ * accident, because a shipped build that folds by release would show both
+ * copies of a Cut release as Cut.
+ */
+export function everyCopyEnabled(value: string | undefined): boolean {
+  const v = value?.trim().toLowerCase();
+  return v === "1" || v === "true" || v === "on";
+}
+
+/**
+ * How the collection sync keys its diff, in one place so `syncSelf` and the
+ * tests that drive the real internal functions can't drift apart. `byInstance`
+ * is passed through to `collection.applySyncChunk`, whose race-guard upsert
+ * otherwise falls back to the release's row.
+ */
+export function collectionSyncKeying<Id extends string, Row extends { releaseId: number; instanceId: number }>(
+  everyCopyOn: boolean
+): {
+  keyOf: (row: Row) => number;
+  prepare: (cached: CachedSignature<Id>[], incoming: Row[]) => { cached: CachedSignature<Id>[]; incoming: Row[] };
+  byInstance: boolean;
+} {
+  return everyCopyOn
+    ? { keyOf: (row) => row.instanceId, prepare: everyCopy, byInstance: true }
+    : { keyOf: (row) => row.releaseId, prepare: stickyCopies, byInstance: false };
 }
 
 /** Rows per write mutation. Rows carry custom fields and notes, so this is

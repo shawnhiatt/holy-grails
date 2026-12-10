@@ -5,8 +5,12 @@ import { convexTest, type TestConvex } from "convex-test";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import schema from "./schema";
+import * as collectionModule from "./collection";
 import {
   albumSignature,
+  collectionSyncKeying,
+  everyCopy,
+  everyCopyEnabled,
   stickyCopies,
   syncCacheInChunks,
   toCollectionRow,
@@ -63,15 +67,18 @@ const want = (releaseId: number, overrides: Partial<SyncedWant> = {}): SyncedWan
 
 type T = TestConvex<typeof schema>;
 
-// Mirrors syncSelf, sticky dedupe included (DW-04).
-function syncCollection(t: T, username: string, albums: SyncedAlbum[]) {
+// Mirrors syncSelf: the same keying it picks from HG_EVERY_COPY — the sticky
+// dedupe when off (DW-04), one row per copy when on (DW-04e).
+function syncCollection(t: T, username: string, albums: SyncedAlbum[], everyCopyOn = false) {
+  const keying = collectionSyncKeying<Id<"collection">, ReturnType<typeof toCollectionRow>>(everyCopyOn);
   return syncCacheInChunks<Id<"collection">, ReturnType<typeof toCollectionRow>>({
     incoming: albums.map(toCollectionRow),
-    keyOf: (row) => row.releaseId,
+    keyOf: keying.keyOf,
     signatureOf: albumSignature,
-    prepare: stickyCopies,
+    prepare: keying.prepare,
     readPage: (cursor) => t.query(internal.collection.syncSignaturesPage, { username, cursor }),
-    writeChunk: (chunk) => t.mutation(internal.collection.applySyncChunk, { username, ...chunk }),
+    writeChunk: (chunk) =>
+      t.mutation(internal.collection.applySyncChunk, { username, byInstance: keying.byInstance, ...chunk }),
   });
 }
 
@@ -286,6 +293,208 @@ describe("sticky dedupe: one copy per release, never a swap (DW-04)", () => {
   });
 });
 
+describe("every copy: the HG_EVERY_COPY switch (DW-04e)", () => {
+  // Two copies of release 1 (instances 10 and 11) plus a one-copy release 2.
+  const copyLow = album(1, { instance_id: 10, folder_id: 2, folder: "Jazz" });
+  const copyHigh = album(1, { instance_id: 11, folder_id: 3, folder: "Shelf" });
+  const single = album(2);
+  const fetchAll = [copyHigh, single, copyLow];
+
+  const tags = (t: T) =>
+    t.run((ctx) =>
+      ctx.db
+        .query("purge_tags")
+        .withIndex("by_username", (q) => q.eq("discogs_username", USER))
+        .collect()
+    );
+  const plays = (t: T) =>
+    t.run((ctx) =>
+      ctx.db
+        .query("last_played")
+        .withIndex("by_username", (q) => q.eq("discogs_username", USER))
+        .collect()
+    );
+  const removals = (t: T) => t.run((ctx) => ctx.db.query("collection_removals").collect());
+
+  /** The state the switch meets: the sticky cache (copy 10 shown), with a
+   *  Cut and a play on it, migrated to its instance id. */
+  async function beforeSwitch(t: T) {
+    await syncCollection(t, USER, fetchAll);
+    await t.run(async (ctx) => {
+      await ctx.db.insert("purge_tags", {
+        discogs_username: USER,
+        release_id: 1,
+        instance_id: 10,
+        tag: "cut",
+        tagged_at: 100,
+      });
+      await ctx.db.insert("last_played", {
+        discogs_username: USER,
+        release_id: 1,
+        instance_id: 10,
+        played_at: 200,
+      });
+    });
+    const rows = await collectionRows(t, USER);
+    expect(rows.map((r) => r.instanceId)).toEqual([10, 20]);
+    return rows;
+  }
+
+  it("an incoming fetch with two copies inserts the second and patches neither copy's verdict", async () => {
+    const t = convexTest(schema, modules);
+    const [cachedCopy] = await beforeSwitch(t);
+    const tagsBefore = await tags(t);
+    const playsBefore = await plays(t);
+
+    expect(await syncCollection(t, USER, fetchAll, true)).toEqual({ added: 1, removed: 0, updated: 0 });
+
+    const rows = await collectionRows(t, USER);
+    expect(rows.map((r) => [r.releaseId, r.instanceId, r.folder]).sort()).toEqual([
+      [1, 10, "Jazz"],
+      [1, 11, "Shelf"],
+      [2, 20, "Uncategorized"],
+    ]);
+    // The copy the app has been showing is the same row, untouched.
+    expect(rows.find((r) => r.instanceId === 10)).toEqual(cachedCopy);
+    // Verdicts and plays are exactly where they were: the Cut stays on 10,
+    // and the new copy 11 gets none.
+    expect(await tags(t)).toEqual(tagsBefore);
+    expect(await plays(t)).toEqual(playsBefore);
+    expect((await tags(t)).some((x) => x.instance_id === 11)).toBe(false);
+    // Nothing left, so nothing is logged as a removal.
+    expect(await removals(t)).toEqual([]);
+  });
+
+  it("a second sync with every copy on writes nothing, whatever the fetch order", async () => {
+    const t = convexTest(schema, modules);
+    await beforeSwitch(t);
+    await syncCollection(t, USER, fetchAll, true);
+    expect(await syncCollection(t, USER, [copyLow, single, copyHigh], true)).toEqual({
+      added: 0,
+      removed: 0,
+      updated: 0,
+    });
+    expect(await collectionRows(t, USER)).toHaveLength(3);
+  });
+
+  it("an edit to one copy patches that copy's row only", async () => {
+    const t = convexTest(schema, modules);
+    await beforeSwitch(t);
+    await syncCollection(t, USER, fetchAll, true);
+    const edited = album(1, { instance_id: 11, folder_id: 3, folder: "Shelf", notes: "the clean one" });
+    expect(await syncCollection(t, USER, [copyLow, single, edited], true)).toEqual({
+      added: 0,
+      removed: 0,
+      updated: 1,
+    });
+    const rows = await collectionRows(t, USER);
+    expect(rows.find((r) => r.instanceId === 11)?.notes).toBe("the clean one");
+    expect(rows.find((r) => r.instanceId === 10)?.notes).toBe("");
+  });
+
+  it("a copy that really left is deleted and logged; the other copy of the release stays", async () => {
+    const t = convexTest(schema, modules);
+    await beforeSwitch(t);
+    await syncCollection(t, USER, fetchAll, true);
+    expect(await syncCollection(t, USER, [copyHigh, single], true)).toEqual({ added: 0, removed: 1, updated: 0 });
+    expect((await collectionRows(t, USER)).map((r) => r.instanceId).sort()).toEqual([11, 20]);
+    expect((await removals(t)).map((r) => [r.releaseId, r.instanceId])).toEqual([[1, 10]]);
+    // The departed copy's verdict and play stay on their rows.
+    expect((await tags(t)).map((x) => [x.instance_id, x.tag])).toEqual([[10, "cut"]]);
+    expect(await plays(t)).toHaveLength(1);
+  });
+
+  it("turning the switch off returns to one row per release and keeps the second copy's verdict row", async () => {
+    const t = convexTest(schema, modules);
+    await beforeSwitch(t);
+    await syncCollection(t, USER, fetchAll, true);
+    await t.run((ctx) =>
+      ctx.db.insert("purge_tags", {
+        discogs_username: USER,
+        release_id: 1,
+        instance_id: 11,
+        tag: "keep",
+        tagged_at: 300,
+      })
+    );
+    const tagsOn = await tags(t);
+
+    // Rollback: the sticky dedupe keeps the lowest cached copy (10).
+    expect(await syncCollection(t, USER, fetchAll, false)).toEqual({ added: 0, removed: 1, updated: 0 });
+    expect((await collectionRows(t, USER)).map((r) => r.instanceId)).toEqual([10, 20]);
+    // Both verdict rows survive — the sync never touches purge_tags.
+    expect(await tags(t)).toEqual(tagsOn);
+    // The second copy's row is logged as a removal (the cosmetic "−1").
+    expect((await removals(t)).map((r) => r.instanceId)).toEqual([11]);
+
+    // On again: copy 11 comes back as a new row, and its Keep is still on 11.
+    expect(await syncCollection(t, USER, fetchAll, true)).toEqual({ added: 1, removed: 0, updated: 0 });
+    expect((await collectionRows(t, USER)).map((r) => r.instanceId).sort()).toEqual([10, 11, 20]);
+    expect(await tags(t)).toEqual(tagsOn);
+  });
+
+  it("applySyncChunk with byInstance inserts a second copy as its own row", async () => {
+    const t = convexTest(schema, modules);
+    await syncCollection(t, USER, [copyLow]);
+    await t.mutation(internal.collection.applySyncChunk, {
+      username: USER,
+      byInstance: true,
+      inserts: [toCollectionRow(copyHigh)],
+      patches: [],
+      deletes: [],
+    });
+    expect((await collectionRows(t, USER)).map((r) => r.instanceId)).toEqual([10, 11]);
+  });
+
+  it("applySyncChunk patches a copy another sync already cached, by instance id", async () => {
+    const t = convexTest(schema, modules);
+    await syncCollection(t, USER, [copyLow, copyHigh], true);
+    await t.mutation(internal.collection.applySyncChunk, {
+      username: USER,
+      byInstance: true,
+      inserts: [toCollectionRow(album(1, { instance_id: 11, folder_id: 3, folder: "Shelf", notes: "raced" }))],
+      patches: [],
+      deletes: [],
+    });
+    const rows = await collectionRows(t, USER);
+    expect(rows.map((r) => [r.instanceId, r.notes])).toEqual([[10, ""], [11, "raced"]]);
+  });
+
+  it("removes a duplicate row for the same copy left by a past race", async () => {
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      await ctx.db.insert("collection", { discogsUsername: USER, ...toCollectionRow(copyLow) });
+      await ctx.db.insert("collection", { discogsUsername: USER, ...toCollectionRow(copyLow) });
+    });
+    const [keep] = await collectionRows(t, USER);
+    expect(await syncCollection(t, USER, [copyLow, copyHigh], true)).toEqual({ added: 1, removed: 1, updated: 0 });
+    const rows = await collectionRows(t, USER);
+    expect(rows.map((r) => r.instanceId)).toEqual([10, 11]);
+    expect(rows[0]._id).toBe(keep._id);
+  });
+
+  it("everyCopy keys the cache by instance id and keeps the first of a repeated incoming copy", () => {
+    const cached = [{ id: "a", key: 1, instanceId: 10, signature: "s" }];
+    const out = everyCopy(cached, [copyLow, copyHigh, copyLow].map(toCollectionRow));
+    expect(out.cached).toEqual([{ id: "a", key: 10, instanceId: 10, signature: "s" }]);
+    expect(out.incoming.map((r) => r.instanceId)).toEqual([10, 11]);
+    expect(() => everyCopy([{ id: "b", key: 1, signature: "s" }], [])).toThrow("instanceId");
+  });
+
+  it("the switch is off unless HG_EVERY_COPY says on", () => {
+    for (const on of ["1", "true", "TRUE", " on "]) expect(everyCopyEnabled(on)).toBe(true);
+    for (const off of [undefined, "", "0", "false", "off", "yes", "2"]) expect(everyCopyEnabled(off)).toBe(false);
+  });
+
+  it("collection:getByUsername is gone, so an old client errors into the stale-build reload", () => {
+    // An old PWA tab (or a native build below HG_MIN_NATIVE_BUILD) folds
+    // verdicts by release and would show both copies of a Cut release as
+    // Cut. The missing function is what moves it on; don't re-add it.
+    expect("getByUsername" in collectionModule).toBe(false);
+    expect("getCopies" in collectionModule).toBe(true);
+  });
+});
+
 describe("syncSelf end to end: the sticky copy survives a folder reorder (DW-04)", () => {
   const TOKEN = "tok-collector";
   const json = (body: unknown, status = 200) =>
@@ -382,5 +591,24 @@ describe("syncSelf end to end: the sticky copy survives a folder reorder (DW-04)
       expect(rows.filter((r) => r.releaseId === 1).map((r) => r.instanceId)).toEqual([11]);
       expect(rows).toHaveLength(2);
     }
+  });
+  it("with HG_EVERY_COPY on, syncSelf caches both copies; off again, back to one", async () => {
+    const t = convexTest(schema, modules);
+    await seed(t);
+    stubDiscogs([2, 3]);
+    await t.action(api.discogs.syncSelf, { sessionToken: TOKEN });
+    expect((await collectionRows(t, USER)).map((r) => r.instanceId)).toEqual([10, 20]);
+
+    vi.stubEnv("HG_EVERY_COPY", "1");
+    const on = await t.action(api.discogs.syncSelf, { sessionToken: TOKEN });
+    expect(on.collDiff).toEqual({ added: 1, removed: 0, updated: 0 });
+    expect(on.albumCount).toBe(3); // copies, as Discogs counts them
+    expect((await collectionRows(t, USER)).map((r) => r.instanceId).sort()).toEqual([10, 11, 20]);
+
+    vi.stubEnv("HG_EVERY_COPY", "");
+    const off = await t.action(api.discogs.syncSelf, { sessionToken: TOKEN });
+    expect(off.collDiff).toEqual({ added: 0, removed: 1, updated: 0 });
+    expect(off.albumCount).toBe(2);
+    expect((await collectionRows(t, USER)).map((r) => r.instanceId)).toEqual([10, 20]);
   });
 });
