@@ -891,7 +891,7 @@ export function DiscogsSearchSheet({ onClose }: { onClose: () => void }) {
                     style={{
                       fontSize: "22px",
                       fontWeight: 700,
-                      fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                      fontFamily: "'Mona Sans', system-ui, sans-serif",
                       letterSpacing: "-0.4px",
                       lineHeight: 1.2,
                       color: "var(--c-text)",

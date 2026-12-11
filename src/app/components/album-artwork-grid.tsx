@@ -114,7 +114,7 @@ export function AlbumArtwork<T extends ArtworkGridItem = Album>(props: AlbumArtw
                     fontSize: "13px",
                     fontWeight: 600,
                     lineHeight: "1.2",
-                    fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                    fontFamily: "'Mona Sans', system-ui, sans-serif",
                     display: "block",
                     whiteSpace: "nowrap",
                     overflow: "hidden",

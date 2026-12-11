@@ -752,7 +752,7 @@ export function AlbumDetailPanel({ hideHeader = false, hideImage = false }: { hi
     <div className="flex flex-col h-full">
       {!hideHeader && (
         <div className="flex items-center justify-between px-4 py-3 flex-shrink-0" style={{ borderColor: "var(--c-border-strong)", borderBottomWidth: "1px", borderBottomStyle: "solid" }}>
-          <h3 style={{ fontSize: "15px", fontWeight: 600, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)" }}>
+          <h3 style={{ fontSize: "15px", fontWeight: 600, fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)" }}>
             Album Details
           </h3>
           <div className="flex items-center gap-1">
@@ -783,7 +783,7 @@ export function AlbumDetailPanel({ hideHeader = false, hideImage = false }: { hi
                       fontSize: "22px",
                       fontWeight: 700,
                       lineHeight: "1.3",
-                      fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                      fontFamily: "'Mona Sans', system-ui, sans-serif",
                       color: "#ffffff",
                       display: "block",
                       whiteSpace: "nowrap",
@@ -866,7 +866,7 @@ export function AlbumDetailPanel({ hideHeader = false, hideImage = false }: { hi
             <div className="px-4 pb-4">
               <div className="flex items-start gap-2">
                 <div className="flex-1 min-w-0">
-                  <h2 style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.3", fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)" }}>{selectedAlbum.title}</h2>
+                  <h2 style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.3", fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)" }}>{selectedAlbum.title}</h2>
                   <p className="mt-0.5" style={{ fontSize: "16px", fontWeight: 400, color: "var(--c-text-tertiary)" }}>{selectedAlbum.artist}</p>
                 </div>
                 {selectedAlbum.purgeTag && (
@@ -886,7 +886,7 @@ export function AlbumDetailPanel({ hideHeader = false, hideImage = false }: { hi
           <div className="px-4 pb-4">
             <div className="flex items-start gap-2">
               <div className="flex-1 min-w-0">
-                <h2 style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.3", fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)" }}>{selectedAlbum.title}</h2>
+                <h2 style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.3", fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)" }}>{selectedAlbum.title}</h2>
                 <p className="mt-0.5" style={{ fontSize: "16px", fontWeight: 400, color: "var(--c-text-tertiary)" }}>{selectedAlbum.artist}</p>
               </div>
               {selectedAlbum.purgeTag && (
@@ -2121,7 +2121,7 @@ function ValueSection({ releaseId, lowestPrice, numForSale }: {
       </div>
       {typeof lowestPrice === "number" ? (
         <div className="flex items-baseline gap-2 flex-wrap">
-          <span style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.2", color: "var(--c-text)", fontFamily: "'Bricolage Grotesque', system-ui, sans-serif" }}>
+          <span style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.2", color: "var(--c-text)", fontFamily: "'Mona Sans', system-ui, sans-serif" }}>
             {formatPrice(lowestPrice, gradeRows[0]?.currency || "USD", false)}
           </span>
           <span style={{ fontSize: "12px", fontWeight: 400, color: "var(--c-text-muted)" }}>
@@ -2179,7 +2179,7 @@ function CommunityRow({ community }: { community: { rating: number | null; ratin
         {stats.map(({ icon, value, label }) => (
           <div key={label} className="flex flex-col items-center gap-1">
             <div>{icon}</div>
-            <span style={{ fontSize: "20px", fontWeight: 600, color: "var(--c-text)", lineHeight: "1.2", fontFamily: "'Bricolage Grotesque', system-ui, sans-serif" }}>{value}</span>
+            <span style={{ fontSize: "20px", fontWeight: 600, color: "var(--c-text)", lineHeight: "1.2", fontFamily: "'Mona Sans', system-ui, sans-serif" }}>{value}</span>
             <span className="uppercase tracking-wider" style={{ fontSize: "10px", fontWeight: 500, color: "var(--c-text-muted)" }}>{label}</span>
           </div>
         ))}
@@ -2554,7 +2554,7 @@ function WantItemDetailPanel({
     <div className="flex flex-col h-full">
       {!hideHeader && (
         <div className="flex items-center justify-between px-4 py-3 flex-shrink-0" style={{ borderColor: "var(--c-border-strong)", borderBottomWidth: "1px", borderBottomStyle: "solid" }}>
-          <h3 style={{ fontSize: "15px", fontWeight: 600, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)" }}>
+          <h3 style={{ fontSize: "15px", fontWeight: 600, fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)" }}>
             Wantlist
           </h3>
           <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center transition-colors" style={{ color: "var(--c-text-muted)" }}><X size={18} /></button>
@@ -2591,7 +2591,7 @@ function WantItemDetailPanel({
                       fontSize: "22px",
                       fontWeight: 700,
                       lineHeight: "1.3",
-                      fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                      fontFamily: "'Mona Sans', system-ui, sans-serif",
                       color: "#ffffff",
                       display: "block",
                       whiteSpace: "nowrap",
@@ -2682,7 +2682,7 @@ function WantItemDetailPanel({
             )}
             {/* ── Desktop: title / artist block ── */}
             <div className="px-4 pb-4">
-              <h2 style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.3", fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)" }}>{item.title}</h2>
+              <h2 style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.3", fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)" }}>{item.title}</h2>
               <p className="mt-0.5" style={{ fontSize: "16px", fontWeight: 400, color: "var(--c-text-tertiary)" }}>{item.artist}</p>
             </div>
           </>
@@ -2693,7 +2693,7 @@ function WantItemDetailPanel({
           <div className="px-4 pb-4">
             <div className="flex items-start gap-2">
               <div className="flex-1 min-w-0">
-                <h2 style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.3", fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)" }}>{item.title}</h2>
+                <h2 style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.3", fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)" }}>{item.title}</h2>
                 <p className="mt-0.5" style={{ fontSize: "16px", fontWeight: 400, color: "var(--c-text-tertiary)" }}>{item.artist}</p>
               </div>
               <button
@@ -3142,7 +3142,7 @@ function ReleaseDetailPanel({
     <div className="flex flex-col h-full">
       {!hideHeader && (
         <div className="flex items-center justify-between px-4 py-3 flex-shrink-0" style={{ borderColor: "var(--c-border-strong)", borderBottomWidth: "1px", borderBottomStyle: "solid" }}>
-          <h3 style={{ fontSize: "15px", fontWeight: 600, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)" }}>
+          <h3 style={{ fontSize: "15px", fontWeight: 600, fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)" }}>
             Release Details
           </h3>
           <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center transition-colors" style={{ color: "var(--c-text-muted)" }}><X size={18} /></button>
@@ -3169,7 +3169,7 @@ function ReleaseDetailPanel({
                       fontSize: "22px",
                       fontWeight: 700,
                       lineHeight: "1.3",
-                      fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                      fontFamily: "'Mona Sans', system-ui, sans-serif",
                       color: "#ffffff",
                       display: "block",
                       whiteSpace: "nowrap",
@@ -3250,7 +3250,7 @@ function ReleaseDetailPanel({
             )}
             {/* ── Desktop: title / artist block ── */}
             <div className="px-4 pb-4">
-              <h2 style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.3", fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)" }}>{album.title}</h2>
+              <h2 style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.3", fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)" }}>{album.title}</h2>
               <p className="mt-0.5" style={{ fontSize: "16px", fontWeight: 400, color: "var(--c-text-tertiary)" }}>{album.artist}</p>
             </div>
           </>
@@ -3258,7 +3258,7 @@ function ReleaseDetailPanel({
 
         {!hideHeader && hideImage ? (
           <div className="px-4 pb-4">
-            <h2 style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.3", fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)" }}>{album.title}</h2>
+            <h2 style={{ fontSize: "20px", fontWeight: 600, lineHeight: "1.3", fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)" }}>{album.title}</h2>
             <p className="mt-0.5" style={{ fontSize: "16px", fontWeight: 400, color: "var(--c-text-tertiary)" }}>{album.artist}</p>
           </div>
         ) : null}

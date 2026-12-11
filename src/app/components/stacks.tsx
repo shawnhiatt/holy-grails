@@ -228,7 +228,7 @@ export function Stacks() {
           {stacks.length === 0 && !showNewStack && !showKindChoice ? (
             <div className="flex-1 flex flex-col items-center justify-center">
               <Headphones size={48} style={{ color: "var(--c-text-faint)" }} className="mb-4" />
-              <p style={{ fontSize: "16px", fontWeight: 500, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text-secondary)" }}>Create your first Session</p>
+              <p style={{ fontSize: "16px", fontWeight: 500, fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text-secondary)" }}>Create your first Session</p>
               <p className="mt-1 text-center" style={{ fontSize: "14px", fontWeight: 400, color: "var(--c-text-muted)" }}>Save albums into Sessions for different listening occasions, moods, or themes.</p>
             </div>
           ) : (
@@ -431,7 +431,7 @@ function StackDetail({
                 style={{
                   fontSize: "28px",
                   fontWeight: 600,
-                  fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                  fontFamily: "'Mona Sans', system-ui, sans-serif",
                   letterSpacing: "-0.5px",
                   lineHeight: 1.25,
                   color: "var(--c-text)",
@@ -446,7 +446,7 @@ function StackDetail({
                   style={{
                     fontSize: "28px",
                     fontWeight: 600,
-                    fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                    fontFamily: "'Mona Sans', system-ui, sans-serif",
                     letterSpacing: "-0.5px",
                     lineHeight: 1.25,
                     color: "var(--c-text)",
@@ -500,7 +500,7 @@ function StackDetail({
           /* Empty state */
           <div className="flex-1 flex flex-col items-center justify-center">
             <Headphones size={48} style={{ color: "var(--c-text-faint)" }} className="mb-4" />
-            <p style={{ fontSize: "16px", fontWeight: 500, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text-secondary)" }}>
+            <p style={{ fontSize: "16px", fontWeight: 500, fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text-secondary)" }}>
               Nothing here yet.
             </p>
             <p className="mt-1 text-center" style={{ fontSize: "14px", fontWeight: 400, color: "var(--c-text-muted)" }}>
@@ -637,7 +637,7 @@ function StackDetail({
                 <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3" style={{ backgroundColor: "var(--c-destructive-tint)" }}>
                   <AlertTriangle size={22} style={{ color: "var(--c-destructive-text)" }} />
                 </div>
-                <p style={{ fontSize: "16px", fontWeight: 600, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)", marginBottom: "6px" }}>
+                <p style={{ fontSize: "16px", fontWeight: 600, fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)", marginBottom: "6px" }}>
                   Delete this session?
                 </p>
                 <p style={{ fontSize: "14px", fontWeight: 400, color: "var(--c-text-muted)" }}>
@@ -692,7 +692,7 @@ function StackDetail({
                 <div className="w-12 h-12 rounded-full flex items-center justify-center mb-3" style={{ backgroundColor: "var(--c-chip-bg)" }}>
                   <Share size={22} style={{ color: "var(--c-text-secondary)" }} />
                 </div>
-                <p style={{ fontSize: "16px", fontWeight: 600, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)", marginBottom: "6px" }}>
+                <p style={{ fontSize: "16px", fontWeight: 600, fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)", marginBottom: "6px" }}>
                   Share this session
                 </p>
                 <p style={{ fontSize: "14px", fontWeight: 400, color: "var(--c-text-muted)" }}>

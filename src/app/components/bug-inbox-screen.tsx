@@ -101,7 +101,7 @@ export function BugInboxScreen({ onBack }: BugInboxScreenProps) {
           style={{
             fontSize: "24px",
             fontWeight: 700,
-            fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+            fontFamily: "'Mona Sans', system-ui, sans-serif",
             letterSpacing: "-0.4px",
             color: "var(--c-text)",
           }}

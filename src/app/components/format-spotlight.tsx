@@ -108,7 +108,7 @@ export function FormatSpotlight({ onAlbumTap }: FormatSpotlightProps) {
             fontWeight: 700,
             letterSpacing: "1.5px",
             color: "var(--c-accent-yellow)",
-            fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+            fontFamily: "'Mona Sans', system-ui, sans-serif",
             textTransform: "uppercase",
             margin: 0,
             marginBottom: "4px",

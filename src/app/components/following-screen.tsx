@@ -613,7 +613,7 @@ function FollowedUserProfile({
                 className="w-full max-w-[320px] rounded-[14px] p-5"
                 style={{ backgroundColor: "var(--c-surface)", border: "1px solid var(--c-border-strong)" }}
               >
-                <p style={{ fontSize: "16px", fontWeight: 600, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)" }}>
+                <p style={{ fontSize: "16px", fontWeight: 600, fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)" }}>
                   Unfollow @{user.username}?
                 </p>
                 <p className="mt-2" style={{ fontSize: "14px", fontWeight: 400, color: "var(--c-text-muted)", lineHeight: 1.5 }}>
@@ -694,7 +694,7 @@ function FollowedUserProfile({
                   style={{
                     fontSize: "22px",
                     fontWeight: 700,
-                    fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                    fontFamily: "'Mona Sans', system-ui, sans-serif",
                     letterSpacing: "-0.3px",
                     color: s.color,
                     lineHeight: 1.15,
@@ -988,7 +988,7 @@ function FollowedUserProfile({
               className="w-full max-w-[320px] rounded-[14px] p-5"
               style={{ backgroundColor: "var(--c-surface)", border: "1px solid var(--c-border-strong)" }}
             >
-              <p style={{ fontSize: "16px", fontWeight: 600, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)" }}>
+              <p style={{ fontSize: "16px", fontWeight: 600, fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)" }}>
                 Unfollow @{user.username}?
               </p>
               <p className="mt-2" style={{ fontSize: "14px", fontWeight: 400, color: "var(--c-text-muted)", lineHeight: 1.5 }}>
@@ -1188,7 +1188,7 @@ function FollowedUserGridView({ items, viewMode, filter, userCutIds, userWantIds
               <FormatBadge format={item.format} variant="overlay" className="absolute top-1.5 right-1.5 z-[1]" />
             </div>
             <div className="px-2.5 pt-2 pb-2.5" style={{ minWidth: 0, overflow: "hidden" }}>
-              <p style={{ fontSize: "13px", fontWeight: 600, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)", lineHeight: "1.25", display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", WebkitTextOverflow: "ellipsis", maxWidth: "100%" } as React.CSSProperties}>{item.title}</p>
+              <p style={{ fontSize: "13px", fontWeight: 600, fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)", lineHeight: "1.25", display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", WebkitTextOverflow: "ellipsis", maxWidth: "100%" } as React.CSSProperties}>{item.title}</p>
               <p className="mt-[1px]" style={{ fontSize: "12px", fontWeight: 400, fontFamily: "'DM Sans', system-ui, sans-serif", color: "var(--c-text-secondary)", lineHeight: "1.3", display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", WebkitTextOverflow: "ellipsis", maxWidth: "100%" } as React.CSSProperties}>{item.artist}</p>
               <span style={{ fontSize: "11px", fontWeight: 400, fontFamily: "'DM Sans', system-ui, sans-serif", color: "var(--c-text-muted)", visibility: hasYear(item.year) ? "visible" : "hidden" }}>{item.year}</span>
             </div>
@@ -1533,7 +1533,7 @@ function PopulatedFollowingView({
                       border: `2.5px solid ${isDarkMode ? "rgba(172,222,242,0.25)" : "rgba(172,222,242,0.6)"}`,
                     }}
                   >
-                    <span style={{ fontSize: "28px", fontWeight: 600, color: isDarkMode ? "#ACDEF2" : "#16181C", fontFamily: "'Bricolage Grotesque', system-ui, sans-serif" }}>
+                    <span style={{ fontSize: "28px", fontWeight: 600, color: isDarkMode ? "#ACDEF2" : "#16181C", fontFamily: "'Mona Sans', system-ui, sans-serif" }}>
                       {getInitial(followedUser.username)}
                     </span>
                   </div>
@@ -1648,7 +1648,7 @@ function PopulatedFollowingView({
                                 fontSize: "9px",
                                 fontWeight: 700,
                                 color: isDarkMode ? "#ACDEF2" : "#16181C",
-                                fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                                fontFamily: "'Mona Sans', system-ui, sans-serif",
                                 lineHeight: 1,
                               }}
                             >
@@ -1878,7 +1878,7 @@ function PopulatedFollowingView({
               <div className="text-center" style={{ minWidth: 0, maxWidth: "100%" }}>
                 <p style={{
                   fontSize: "16px", fontWeight: 600, color: "var(--c-text)",
-                  fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                  fontFamily: "'Mona Sans', system-ui, sans-serif",
                   lineHeight: 1.3,
                   display: "block", whiteSpace: "nowrap", overflow: "hidden",
                   textOverflow: "ellipsis", WebkitTextOverflow: "ellipsis", maxWidth: "100%",
@@ -1962,7 +1962,7 @@ function PopulatedFollowingView({
               <div className="text-center" style={{ minWidth: 0, maxWidth: "100%" }}>
                 <p style={{
                   fontSize: "16px", fontWeight: 600, color: "var(--c-text)",
-                  fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                  fontFamily: "'Mona Sans', system-ui, sans-serif",
                   lineHeight: 1.3,
                   display: "block", whiteSpace: "nowrap", overflow: "hidden",
                   textOverflow: "ellipsis", WebkitTextOverflow: "ellipsis", maxWidth: "100%",

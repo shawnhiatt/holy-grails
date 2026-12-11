@@ -115,7 +115,7 @@ export function ShuffleAlbumCard({
             fontSize: compact ? "13px" : "18px",
             fontWeight: compact ? 600 : 700,
             color: textColor,
-            fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+            fontFamily: "'Mona Sans', system-ui, sans-serif",
             lineHeight: compact ? 1.25 : 1.3,
             ...truncStyle,
           } as React.CSSProperties}

@@ -268,7 +268,7 @@ export function PurgeCutDialog({
 
         {/* Header */}
         <div className="flex items-center justify-between px-4 pb-3 flex-shrink-0" style={{ borderBottom: "1px solid var(--c-border-strong)" }}>
-          <h3 style={{ fontSize: "18px", fontWeight: 600, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)" }}>
+          <h3 style={{ fontSize: "18px", fontWeight: 600, fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)" }}>
             Purge Cut
           </h3>
           <button

@@ -82,7 +82,7 @@ export function SharedSessionPage() {
                 fontWeight: 700,
                 lineHeight: 1.2,
                 letterSpacing: "-0.5px",
-                fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                fontFamily: "'Mona Sans', system-ui, sans-serif",
                 color: "var(--c-text)",
               }}
             >

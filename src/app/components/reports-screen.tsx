@@ -91,7 +91,7 @@ const sectionHeaderStyle: React.CSSProperties = {
   fontWeight: 600,
   letterSpacing: "-0.3px",
   color: "var(--c-text)",
-  fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+  fontFamily: "'Mona Sans', system-ui, sans-serif",
 };
 
 /* ─── Chart palette ─── */
@@ -247,7 +247,7 @@ function CollectionValueSection(_props: { albums: Album[] }) {
               style={{
                 fontSize: "56px",
                 fontWeight: 700,
-                fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                fontFamily: "'Mona Sans', system-ui, sans-serif",
                 color: CHART_GREEN,
                 lineHeight: 1.1,
                 letterSpacing: "-2px",
@@ -326,7 +326,7 @@ function TopShelfSection({ albums, onAlbumTap }: { albums: Album[]; onAlbumTap: 
             </div>
             <span
               className="shrink-0"
-              style={{ fontSize: "15px", fontWeight: 700, color: CHART_GREEN, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif" }}
+              style={{ fontSize: "15px", fontWeight: 700, color: CHART_GREEN, fontFamily: "'Mona Sans', system-ui, sans-serif" }}
             >
               ~{formatWhole(a.marketValue)}
             </span>
@@ -387,7 +387,7 @@ function ConditionSection({ albums }: { albums: Album[] }) {
           style={{
             fontSize: "28px",
             fontWeight: 700,
-            fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+            fontFamily: "'Mona Sans', system-ui, sans-serif",
             color: isDarkMode ? "#3E9842" : "#2D7A31",
             letterSpacing: "-1px",
             lineHeight: 1,
@@ -666,7 +666,7 @@ function ByDecadeChart({ albums, isDark }: { albums: Album[]; isDark: boolean })
             style={{
               fontSize: "28px",
               fontWeight: 700,
-              fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+              fontFamily: "'Mona Sans', system-ui, sans-serif",
               color: "var(--c-accent-yellow)",
               letterSpacing: "-1px",
               lineHeight: 1,
@@ -733,7 +733,7 @@ function ArtistsSection({ albums }: { albums: Album[] }) {
                   fontSize: "13px",
                   fontWeight: 700,
                   color: rankColor,
-                  fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                  fontFamily: "'Mona Sans', system-ui, sans-serif",
                 }}
               >
                 #{i + 1}
@@ -943,7 +943,7 @@ function StatGrid({ data }: { data: { format: string; count: number }[] }) {
               fontSize: "28px",
               fontWeight: 700,
               color: "var(--c-text)",
-              fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+              fontFamily: "'Mona Sans', system-ui, sans-serif",
               letterSpacing: "-0.5px",
               lineHeight: 1,
             }}
@@ -1034,7 +1034,7 @@ const streakDateStyle = (visible: boolean): React.CSSProperties => ({
 type ListeningTab = "top" | "recent" | "unplayed";
 
 /* One card style for all three Listening tabs (the Top Played treatment):
-   72px art, Bricolage title, artist line, then a tab-specific detail line. */
+   72px art, Mona Sans title, artist line, then a tab-specific detail line. */
 function ListeningCard({ album, isDark, onTap, children }: {
   album: Album;
   isDark: boolean;
@@ -1055,7 +1055,7 @@ function ListeningCard({ album, isDark, onTap, children }: {
         <img loading="lazy" decoding="async" src={album.thumb || album.cover} alt={album.title} className="w-full h-full object-cover" />
       </div>
       <div className="flex-1" style={{ minWidth: 0, overflow: "hidden" }}>
-        <p style={{ fontSize: "15px", fontWeight: 600, color: "var(--c-text)", fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", ...truncateStyle }}>
+        <p style={{ fontSize: "15px", fontWeight: 600, color: "var(--c-text)", fontFamily: "'Mona Sans', system-ui, sans-serif", ...truncateStyle }}>
           {album.title}
         </p>
         <p className="mt-0.5" style={{ fontSize: "12px", fontWeight: 400, color: "var(--c-text-secondary)", ...truncateStyle }}>
@@ -1225,7 +1225,7 @@ function ListeningActivitySection({
             style={{
               fontSize: "28px",
               fontWeight: 700,
-              fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+              fontFamily: "'Mona Sans', system-ui, sans-serif",
               color: purgeTagColor("keep", isDarkMode),
               lineHeight: 1.1,
             }}
@@ -1270,7 +1270,7 @@ function ListeningActivitySection({
                 style={{
                   fontSize: "28px",
                   fontWeight: 700,
-                  fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                  fontFamily: "'Mona Sans', system-ui, sans-serif",
                   color: isDarkMode ? "#ACDEF2" : "#00527A",
                   lineHeight: 1.1,
                 }}
@@ -1299,7 +1299,7 @@ function ListeningActivitySection({
             style={{
               fontSize: "28px",
               fontWeight: 700,
-              fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+              fontFamily: "'Mona Sans', system-ui, sans-serif",
               color: CHART_PINK,
               lineHeight: 1.1,
             }}
@@ -1342,7 +1342,7 @@ function ListeningActivitySection({
               style={{
                 fontSize: "28px",
                 fontWeight: 700,
-                fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                fontFamily: "'Mona Sans', system-ui, sans-serif",
                 color: currentStreak >= 2 ? "var(--c-accent-yellow)" : "var(--c-text)",
                 lineHeight: 1.1,
               }}
@@ -1371,7 +1371,7 @@ function ListeningActivitySection({
               style={{
                 fontSize: "28px",
                 fontWeight: 700,
-                fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                fontFamily: "'Mona Sans', system-ui, sans-serif",
                 color: "var(--c-text)",
                 lineHeight: 1.1,
               }}
@@ -1616,7 +1616,7 @@ function PurgeProgressSection({ albums }: { albums: Album[] }) {
             style={{
               fontSize: "30px",
               fontWeight: 700,
-              fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+              fontFamily: "'Mona Sans', system-ui, sans-serif",
               color: "var(--c-text)",
               lineHeight: 1,
             }}
@@ -1631,7 +1631,7 @@ function PurgeProgressSection({ albums }: { albums: Album[] }) {
           style={{
             fontSize: "18px",
             fontWeight: 700,
-            fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+            fontFamily: "'Mona Sans', system-ui, sans-serif",
             color: "var(--c-text-secondary)",
             flexShrink: 0,
           }}
@@ -1693,7 +1693,7 @@ function PurgeProgressSection({ albums }: { albums: Album[] }) {
               style={{
                 fontSize: "15px",
                 fontWeight: 700,
-                fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                fontFamily: "'Mona Sans', system-ui, sans-serif",
                 color: "var(--c-text)",
                 lineHeight: 1,
               }}
@@ -1948,7 +1948,7 @@ function CollectionMaintenanceSection({ albums, onAlbumTap }: { albums: Album[];
                   className="text-[36px] lg:text-[44px]"
                   style={{
                     fontWeight: 700,
-                    fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                    fontFamily: "'Mona Sans', system-ui, sans-serif",
                     color: accent,
                     letterSpacing: "-1px",
                     lineHeight: 1,

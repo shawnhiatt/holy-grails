@@ -214,7 +214,7 @@ function DrawerContent({
             style={{
               fontSize: "20px",
               fontWeight: 600,
-              fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+              fontFamily: "'Mona Sans', system-ui, sans-serif",
               color: "var(--c-text)",
               margin: 0,
               lineHeight: 1.3,

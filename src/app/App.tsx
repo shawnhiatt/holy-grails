@@ -145,7 +145,7 @@ class ErrorBoundary extends Component<
           className="flex flex-col items-center justify-center gap-4 px-8 text-center"
           style={{ height: "100dvh", color: "#8A8F98" }}
         >
-          <p style={{ fontFamily: "'Bricolage Grotesque', sans-serif", fontSize: 22, fontWeight: 700 }}>
+          <p style={{ fontFamily: "'Mona Sans', sans-serif", fontSize: 22, fontWeight: 700 }}>
             Update needed
           </p>
           <p style={{ fontSize: 14, maxWidth: 300 }}>

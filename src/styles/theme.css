@@ -46,7 +46,7 @@
   }
 
   h1 {
-    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-family: 'Mona Sans', system-ui, sans-serif;
     font-size: var(--text-2xl);
     font-weight: 600;
     line-height: 1.2;
@@ -54,7 +54,7 @@
   }
 
   h2 {
-    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-family: 'Mona Sans', system-ui, sans-serif;
     font-size: var(--text-xl);
     font-weight: 600;
     line-height: 1.2;
@@ -62,7 +62,7 @@
   }
 
   h3 {
-    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    font-family: 'Mona Sans', system-ui, sans-serif;
     font-size: var(--text-lg);
     font-weight: 600;
     line-height: 1.2;

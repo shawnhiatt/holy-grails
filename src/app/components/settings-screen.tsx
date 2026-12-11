@@ -695,7 +695,7 @@ export function SettingsScreen() {
 
         {/* Tools section — 3-column icon grid */}
         <section className="mt-6">
-          <h3 style={{ fontSize: "20px", fontWeight: 600, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", letterSpacing: "-0.3px", color: "var(--c-text)", marginBottom: "12px" }}>Tools</h3>
+          <h3 style={{ fontSize: "20px", fontWeight: 600, fontFamily: "'Mona Sans', system-ui, sans-serif", letterSpacing: "-0.3px", color: "var(--c-text)", marginBottom: "12px" }}>Tools</h3>
           <div className="grid grid-cols-3 gap-3">
             {/* Purge Tracker tile */}
             <button
@@ -707,7 +707,7 @@ export function SettingsScreen() {
               }}
             >
               <Broom size={20} style={{ color: isDarkMode ? "#ACDEF2" : "#0078B4" }} />
-              <p style={{ fontSize: "15px", fontWeight: 600, color: "var(--c-text)", fontFamily: "'Bricolage Grotesque', system-ui, sans-serif" }}>
+              <p style={{ fontSize: "15px", fontWeight: 600, color: "var(--c-text)", fontFamily: "'Mona Sans', system-ui, sans-serif" }}>
                 Purge
               </p>
             </button>
@@ -722,7 +722,7 @@ export function SettingsScreen() {
               }}
             >
               <BarChart3 size={20} style={{ color: isDarkMode ? "#ACDEF2" : "#0078B4" }} />
-              <p style={{ fontSize: "15px", fontWeight: 600, color: "var(--c-text)", fontFamily: "'Bricolage Grotesque', system-ui, sans-serif" }}>
+              <p style={{ fontSize: "15px", fontWeight: 600, color: "var(--c-text)", fontFamily: "'Mona Sans', system-ui, sans-serif" }}>
                 Insights
               </p>
             </button>
@@ -737,7 +737,7 @@ export function SettingsScreen() {
               }}
             >
               <FolderOpen size={20} style={{ color: isDarkMode ? "#ACDEF2" : "#0078B4" }} />
-              <p style={{ fontSize: "15px", fontWeight: 600, color: "var(--c-text)", fontFamily: "'Bricolage Grotesque', system-ui, sans-serif" }}>
+              <p style={{ fontSize: "15px", fontWeight: 600, color: "var(--c-text)", fontFamily: "'Mona Sans', system-ui, sans-serif" }}>
                 Folders
               </p>
             </button>
@@ -1050,7 +1050,7 @@ export function SettingsScreen() {
                   <AlertTriangle size={20} style={{ color: "var(--c-destructive-text)" }} />
                 </div>
                 <div>
-                  <p style={{ fontSize: "16px", fontWeight: 600, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text)" }}>
+                  <p style={{ fontSize: "16px", fontWeight: 600, fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text)" }}>
                     {confirmAction === "All data" ? "Delete all data?" : `Clear ${confirmAction}?`}
                   </p>
                   <p className="mt-0.5" style={{ fontSize: "13px", fontWeight: 400, color: "var(--c-text-tertiary)" }}>
@@ -1281,7 +1281,7 @@ function SettingsCard({
           style={{
             fontSize: "20px",
             fontWeight: 600,
-            fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+            fontFamily: "'Mona Sans', system-ui, sans-serif",
             letterSpacing: "-0.3px",
             color: "var(--c-text)",
           }}

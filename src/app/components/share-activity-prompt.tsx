@@ -40,7 +40,7 @@ export function ShareActivityPrompt() {
       <div className="w-full max-w-md flex flex-col items-center text-center">
         <h1
           style={{
-            fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+            fontFamily: "'Mona Sans', system-ui, sans-serif",
             fontWeight: 700,
             fontSize: "32px",
             lineHeight: 1.15,

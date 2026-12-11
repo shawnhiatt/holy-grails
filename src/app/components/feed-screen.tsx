@@ -109,7 +109,7 @@ const RecentAlbumCard = memo(function RecentAlbumCard({ album, width, isDarkMode
           style={{
             fontSize: "13px",
             fontWeight: 600,
-            fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+            fontFamily: "'Mona Sans', system-ui, sans-serif",
             color: "var(--c-text)",
             lineHeight: "1.25",
             display: "block",
@@ -775,7 +775,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
             fontWeight: 700,
             letterSpacing: "1.5px",
             color: "var(--c-accent-cyan)",
-            fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+            fontFamily: "'Mona Sans', system-ui, sans-serif",
             textTransform: "uppercase",
             margin: 0,
             marginBottom: "4px",
@@ -874,7 +874,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
               fontWeight: 700,
               letterSpacing: "1.5px",
               color: "var(--c-accent-pink)",
-              fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+              fontFamily: "'Mona Sans', system-ui, sans-serif",
               textTransform: "uppercase",
               margin: 0,
               marginBottom: "4px",
@@ -989,7 +989,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
                   style={{
                     fontSize: "13px",
                     fontWeight: 600,
-                    fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                    fontFamily: "'Mona Sans', system-ui, sans-serif",
                     color: "var(--c-text)",
                     lineHeight: "1.25",
                     display: "block",
@@ -1085,7 +1085,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
                 style={{
                   fontSize: "13px",
                   fontWeight: 600,
-                  fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                  fontFamily: "'Mona Sans', system-ui, sans-serif",
                   color: "var(--c-text)",
                   lineHeight: "1.25",
                   display: "block",
@@ -1526,7 +1526,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
         style={{
           fontSize: "24px",
           fontWeight: 700,
-          fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+          fontFamily: "'Mona Sans', system-ui, sans-serif",
           color: "var(--c-text)",
           letterSpacing: "-0.5px",
           lineHeight: 1.1,
@@ -1604,7 +1604,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
             fontSize: "14px",
             fontWeight: 600,
             color: "var(--c-text)",
-            fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+            fontFamily: "'Mona Sans', system-ui, sans-serif",
             display: "block",
             whiteSpace: "nowrap",
             overflow: "hidden",
@@ -1740,7 +1740,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
               fontSize: "16px",
               fontWeight: 600,
               color: "var(--c-text)",
-              fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+              fontFamily: "'Mona Sans', system-ui, sans-serif",
               lineHeight: 1.3,
             }}
           >
@@ -1927,7 +1927,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
                 fontSize: "16px",
                 fontWeight: 500,
                 color: "var(--c-text-secondary)",
-                fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                fontFamily: "'Mona Sans', system-ui, sans-serif",
                 textAlign: "center",
                 lineHeight: 1.4,
               }}
@@ -1962,7 +1962,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
                     fontSize: "16px",
                     fontWeight: 600,
                     color: "var(--c-text)",
-                    fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                    fontFamily: "'Mona Sans', system-ui, sans-serif",
                     lineHeight: 1.3,
                     letterSpacing: "-0.2px",
                     display: "block",
@@ -2074,7 +2074,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
                         fontSize: "16px",
                         fontWeight: 600,
                         color: "var(--c-text)",
-                        fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                        fontFamily: "'Mona Sans', system-ui, sans-serif",
                         lineHeight: 1.3,
                         letterSpacing: "-0.2px",
                       }}
@@ -2160,7 +2160,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
         style={{
           fontSize: "22px",
           fontWeight: 700,
-          fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+          fontFamily: "'Mona Sans', system-ui, sans-serif",
           letterSpacing: "-0.3px",
           color: opts?.color || "var(--c-text)",
           lineHeight: 1.15,
@@ -2223,7 +2223,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
         className="rounded-full flex items-center justify-center flex-shrink-0"
         style={{ width: avatarSize, height: avatarSize, backgroundColor: "var(--c-chip-bg)", border: "2px solid var(--c-border)" }}
       >
-        <span style={{ fontSize: isMobile ? "18px" : "20px", fontWeight: 700, fontFamily: "'Bricolage Grotesque', system-ui, sans-serif", color: "var(--c-text-secondary)" }}>
+        <span style={{ fontSize: isMobile ? "18px" : "20px", fontWeight: 700, fontFamily: "'Mona Sans', system-ui, sans-serif", color: "var(--c-text-secondary)" }}>
           {getInitial(discogsUsername)}
         </span>
       </div>
@@ -2232,7 +2232,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
     const usernameTextStyle: React.CSSProperties = {
       fontSize: isMobile ? "22px" : "26px",
       fontWeight: 700,
-      fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+      fontFamily: "'Mona Sans', system-ui, sans-serif",
       color: "var(--c-text)",
       letterSpacing: "-0.4px",
       lineHeight: 1.2,
@@ -2433,7 +2433,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
               marginTop: "10px",
               fontSize: "14px",
               fontWeight: 600,
-              fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+              fontFamily: "'Mona Sans', system-ui, sans-serif",
               color: "var(--c-text)",
               lineHeight: 1.2,
             }}
@@ -2605,7 +2605,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
               <div className="text-center" style={{ minWidth: 0, maxWidth: "100%" }}>
                 <p style={{
                   fontSize: "16px", fontWeight: 600, color: "var(--c-text)",
-                  fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                  fontFamily: "'Mona Sans', system-ui, sans-serif",
                   lineHeight: 1.3,
                   display: "block", whiteSpace: "nowrap", overflow: "hidden",
                   textOverflow: "ellipsis", WebkitTextOverflow: "ellipsis", maxWidth: "100%",
@@ -2689,7 +2689,7 @@ export function FeedScreen({ onHeroVisibility }: { onHeroVisibility?: (visible: 
               <div className="text-center" style={{ minWidth: 0, maxWidth: "100%" }}>
                 <p style={{
                   fontSize: "16px", fontWeight: 600, color: "var(--c-text)",
-                  fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                  fontFamily: "'Mona Sans', system-ui, sans-serif",
                   lineHeight: 1.3,
                   display: "block", whiteSpace: "nowrap", overflow: "hidden",
                   textOverflow: "ellipsis", WebkitTextOverflow: "ellipsis", maxWidth: "100%",

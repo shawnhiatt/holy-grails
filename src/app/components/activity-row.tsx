@@ -108,7 +108,7 @@ export function ActivityRow({
                 fontSize: "9px",
                 fontWeight: 700,
                 color: isDarkMode ? "#ACDEF2" : "#16181C",
-                fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                fontFamily: "'Mona Sans', system-ui, sans-serif",
                 lineHeight: 1,
               }}
             >

@@ -129,7 +129,7 @@ export function FoldersScreen({ onBack }: FoldersScreenProps) {
             style={{
               fontSize: "28px",
               fontWeight: 600,
-              fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+              fontFamily: "'Mona Sans', system-ui, sans-serif",
               letterSpacing: "-0.5px",
               lineHeight: 1.25,
               color: "var(--c-text)",
@@ -376,7 +376,7 @@ export function FoldersScreen({ onBack }: FoldersScreenProps) {
                   style={{
                     fontSize: "16px",
                     fontWeight: 600,
-                    fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                    fontFamily: "'Mona Sans', system-ui, sans-serif",
                     color: "var(--c-text)",
                     marginBottom: "6px",
                   }}

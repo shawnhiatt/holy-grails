@@ -168,7 +168,7 @@ export function WantlistHeartButton({
               <div className="text-center" style={{ minWidth: 0, maxWidth: "100%" }}>
                 <p style={{
                   fontSize: "16px", fontWeight: 600, color: "var(--c-text)",
-                  fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                  fontFamily: "'Mona Sans', system-ui, sans-serif",
                   lineHeight: 1.3, ...truncStyle,
                 } as React.CSSProperties}>
                   {title}
@@ -235,7 +235,7 @@ export function WantlistHeartButton({
               <div className="text-center" style={{ minWidth: 0, maxWidth: "100%" }}>
                 <p style={{
                   fontSize: "16px", fontWeight: 600, color: "var(--c-text)",
-                  fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                  fontFamily: "'Mona Sans', system-ui, sans-serif",
                   lineHeight: 1.3, ...truncStyle,
                 } as React.CSSProperties}>
                   {title}

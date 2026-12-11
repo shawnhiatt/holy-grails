@@ -308,7 +308,7 @@ export function MobileHeader() {
             style={{
               fontSize: "22px",
               fontWeight: 600,
-              fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+              fontFamily: "'Mona Sans', system-ui, sans-serif",
               letterSpacing: "-0.5px",
               color: "var(--c-text)",
               whiteSpace: "nowrap",
@@ -358,7 +358,7 @@ export function MobileHeader() {
         style={{
           fontSize: "32px",
           fontWeight: 700,
-          fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+          fontFamily: "'Mona Sans', system-ui, sans-serif",
           letterSpacing: "-0.5px",
           lineHeight: 1.25,
           color: "var(--c-text)",
@@ -510,7 +510,7 @@ export function DesktopScreenTitle() {
       <h1
         className="screen-title"
         style={{
-          fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+          fontFamily: "'Mona Sans', system-ui, sans-serif",
           fontWeight: 700,
           lineHeight: 1.1,
           color: "var(--c-text)",
@@ -608,7 +608,7 @@ export function DesktopSidebar() {
             fontSize: "14px",
             fontWeight: isActive ? 600 : 400,
             lineHeight: "14px",
-            fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+            fontFamily: "'Mona Sans', system-ui, sans-serif",
             color: isActive ? activeColor : inactiveColor,
             transition: "color 150ms ease",
           }}
@@ -663,7 +663,7 @@ export function DesktopSidebar() {
               fontSize: "13px",
               fontWeight: 400,
               lineHeight: "13px",
-              fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+              fontFamily: "'Mona Sans', system-ui, sans-serif",
             }}
           >
             Syncing
@@ -702,7 +702,7 @@ export function DesktopSidebar() {
               fontSize: "14px",
               fontWeight: 400,
               lineHeight: "14px",
-              fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+              fontFamily: "'Mona Sans', system-ui, sans-serif",
               color: inactiveColor,
             }}
           >
@@ -752,7 +752,7 @@ export function DesktopSidebar() {
               style={{
                 fontSize: "13px",
                 fontWeight: screen === "settings" ? 600 : 500,
-                fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+                fontFamily: "'Mona Sans', system-ui, sans-serif",
                 color: screen === "settings" ? activeColor : inactiveColor,
                 // Long Discogs usernames must ellipsize rather than push the
                 // theme switch out of the rail

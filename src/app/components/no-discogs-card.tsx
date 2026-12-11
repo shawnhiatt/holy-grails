@@ -34,7 +34,7 @@ export function NoDiscogsCard({
           style={{
             fontSize: "18px",
             fontWeight: 600,
-            fontFamily: "'Bricolage Grotesque', system-ui, sans-serif",
+            fontFamily: "'Mona Sans', system-ui, sans-serif",
             color: "var(--c-text)",
             textAlign: "center",
             letterSpacing: "-0.2px",
