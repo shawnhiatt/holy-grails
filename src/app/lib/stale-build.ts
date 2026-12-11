@@ -58,3 +58,77 @@ function staleErrorMessage(err: unknown): string {
   }
   return "";
 }
+
+/**
+ * The redacted case. Production Convex replaces every server error message
+ * with "Server Error", so a deleted function (DW-04e removed
+ * `collection:getByUsername`) reaches an old tab as
+ * `[CONVEX Q(collection:getByUsername)] Server Error`: none of the patterns
+ * above can match it, and it is indistinguishable from a real server bug.
+ *
+ * So the boundary asks the deploy instead of the message: is the index.html
+ * being served right now pointing at a different entry script than the one
+ * this tab booted from? Only a positive "yes, it's a different build" answers
+ * true. A network failure, a missing script tag, or dev mode (where both say
+ * /src/main.tsx) all answer false, so a real server error on the current build
+ * still lands on the trace and still gets reported.
+ *
+ * The fetch carries a throwaway query string as well as `cache: "no-store"`:
+ * the service worker precaches `/index.html` and would otherwise answer with
+ * the same stale copy this tab is running. Workbox's precache only ignores
+ * utm_* and fbclid params, so `?build-check=` misses it and goes to the
+ * network, where vercel.json already serves index.html uncached.
+ */
+export async function isNewerBuildDeployed(
+  deps: {
+    fetchHtml?: () => Promise<string>;
+    runningEntry?: () => string | null;
+  } = {}
+): Promise<boolean> {
+  const fetchHtml = deps.fetchHtml ?? fetchLiveIndexHtml;
+  const runningEntry = deps.runningEntry ?? runningEntryScript;
+  try {
+    const running = runningEntry();
+    if (!running) return false;
+    const live = entryScriptFromHtml(await fetchHtml());
+    if (!live) return false;
+    return entryPath(live) !== entryPath(running);
+  } catch {
+    return false;
+  }
+}
+
+/** The `src` of the first module script in an HTML document, or null. */
+export function entryScriptFromHtml(html: string): string | null {
+  for (const match of html.matchAll(/<script\b[^>]*>/gi)) {
+    const tag = match[0];
+    if (!/\btype\s*=\s*["']module["']/i.test(tag)) continue;
+    const src = tag.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+    if (src) return src[1];
+  }
+  return null;
+}
+
+/** Compares by pathname so "/assets/x.js" and "https://host/assets/x.js" agree. */
+function entryPath(src: string): string {
+  try {
+    return new URL(src, "https://holygrails.invalid/").pathname;
+  } catch {
+    return src;
+  }
+}
+
+function runningEntryScript(): string | null {
+  if (typeof document === "undefined") return null;
+  const script = document.querySelector<HTMLScriptElement>('script[type="module"][src]');
+  return script?.getAttribute("src") ?? null;
+}
+
+async function fetchLiveIndexHtml(): Promise<string> {
+  const res = await fetch(`/index.html?build-check=${Date.now()}`, {
+    cache: "no-store",
+    credentials: "same-origin",
+  });
+  if (!res.ok) throw new Error(`index.html ${res.status}`);
+  return res.text();
+}

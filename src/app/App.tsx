@@ -22,7 +22,7 @@ import { StackPickerSheet } from "./components/stack-picker-sheet";
 import { EASE_OUT, DURATION_FAST, DURATION_NORMAL } from "./components/motion-tokens";
 import { initiateDiscogsOAuth, oauthInFlight } from "./components/oauth-helpers";
 import { reportError } from "./lib/report-error";
-import { isStaleBuildError } from "./lib/stale-build";
+import { isNewerBuildDeployed, isStaleBuildError } from "./lib/stale-build";
 import { isConvexQueryError, isSessionGone } from "./lib/session-check";
 import { hardReload, recoverFromStaleBuild } from "./lib/pwa-update";
 import { hasOpenDialogs } from "./lib/dialog-stack";
@@ -102,20 +102,35 @@ class ErrorBoundary extends Component<
       if (this.checking) return;
       this.checking = true;
       const token = readActiveSessionToken();
-      void (token ? isSessionGone(token) : Promise.resolve(false)).then((gone) => {
+      // Both questions go out at once; each answers false when it can't tell.
+      void Promise.all([
+        token ? isSessionGone(token) : Promise.resolve(false),
+        isNewerBuildDeployed(),
+      ]).then(([gone, newerBuild]) => {
         // A session that ended is not a bug, so it isn't reported.
         if (gone && token) {
           dropActiveSessionAndReload(token);
           return;
         }
         reportError(error, { componentStack: errorInfo.componentStack });
+        // Prod redacts "Could not find public function" to "Server Error", so
+        // a stale tab only shows up as a different build being live.
+        if (newerBuild) {
+          this.recoverStaleBuild();
+          return;
+        }
         this.setState({ phase: "fatal" });
       });
       return;
     }
     reportError(error, { componentStack: errorInfo.componentStack });
-    if (!isStaleBuildError(error) || this.recovering) return;
+    if (!isStaleBuildError(error)) return;
+    this.recoverStaleBuild();
+  }
+  private recoverStaleBuild() {
+    if (this.recovering) return;
     this.recovering = true;
+    this.setState({ phase: "recovering" });
     // Resolves true only as the page is already reloading onto the new build.
     void recoverFromStaleBuild().then((applied) => {
       if (!applied) this.setState({ phase: "stale" });

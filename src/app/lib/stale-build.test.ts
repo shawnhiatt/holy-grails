@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isStaleBuildError } from "./stale-build";
+import { entryScriptFromHtml, isNewerBuildDeployed, isStaleBuildError } from "./stale-build";
 
 describe("isStaleBuildError", () => {
   it("catches a Convex function the deployment no longer publishes", () => {
@@ -63,5 +63,62 @@ describe("isStaleBuildError", () => {
     expect(isStaleBuildError(42)).toBe(false);
     expect(isStaleBuildError({})).toBe(false);
     expect(isStaleBuildError({ message: 404 })).toBe(false);
+  });
+});
+
+const OLD_HTML = `<!DOCTYPE html><html><head>
+  <script type="module" crossorigin src="/assets/index-BIZXuEBI.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-a1.css">
+</head><body><div id="root"></div></body></html>`;
+const NEW_HTML = OLD_HTML.replace("index-BIZXuEBI.js", "index-CbgB5mWX.js");
+
+describe("entryScriptFromHtml", () => {
+  it("reads Vite's entry script tag", () => {
+    expect(entryScriptFromHtml(OLD_HTML)).toBe("/assets/index-BIZXuEBI.js");
+  });
+
+  it("skips classic scripts and takes the first module script", () => {
+    const html = `<script src="/analytics.js"></script><script src='/assets/index-X.js' type='module'></script>`;
+    expect(entryScriptFromHtml(html)).toBe("/assets/index-X.js");
+  });
+
+  it("returns null when there is no module script", () => {
+    expect(entryScriptFromHtml("<html><body>Not found</body></html>")).toBeNull();
+    expect(entryScriptFromHtml(`<script type="module">inline()</script>`)).toBeNull();
+  });
+});
+
+describe("isNewerBuildDeployed", () => {
+  const running = () => "/assets/index-BIZXuEBI.js";
+
+  // The 2026-12-10 case: prod redacted "Could not find public function" to
+  // "Server Error", so only the deploy itself can say this tab is behind.
+  it("is true when the live index.html points at a different entry script", async () => {
+    expect(await isNewerBuildDeployed({ runningEntry: running, fetchHtml: async () => NEW_HTML })).toBe(true);
+  });
+
+  it("compares paths, so an absolute src for the same file is not a new build", async () => {
+    expect(
+      await isNewerBuildDeployed({
+        runningEntry: () => "https://www.holygrails.app/assets/index-BIZXuEBI.js",
+        fetchHtml: async () => OLD_HTML,
+      })
+    ).toBe(false);
+  });
+
+  // A real server error on the current build must still reach the trace.
+  it("is false when the running build is the live one", async () => {
+    expect(await isNewerBuildDeployed({ runningEntry: running, fetchHtml: async () => OLD_HTML })).toBe(false);
+  });
+
+  it("is false when the check itself cannot answer", async () => {
+    const offline = async () => { throw new TypeError("Failed to fetch"); };
+    expect(await isNewerBuildDeployed({ runningEntry: running, fetchHtml: offline })).toBe(false);
+    expect(await isNewerBuildDeployed({ runningEntry: running, fetchHtml: async () => "<html></html>" })).toBe(false);
+    expect(await isNewerBuildDeployed({ runningEntry: () => null, fetchHtml: async () => NEW_HTML })).toBe(false);
+  });
+
+  it("defaults to false outside a browser", async () => {
+    expect(await isNewerBuildDeployed({ fetchHtml: async () => NEW_HTML })).toBe(false);
   });
 });
